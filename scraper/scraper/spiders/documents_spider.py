@@ -5,7 +5,14 @@ from scrapy.http import Response
 class DocumentsSpider(scrapy.Spider):
     name = "documents"
     start_urls = [
-        "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14/season/season-2025-2071"
+        "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14/season/season-2025-2071",
+        "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14/season/season-2024-2043",
+        "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14/season/season-2023-2042",
+        "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14/season/season-2022-2005",
+        "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14/season/season-2021-1108",
+        "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14/season/season-2020-1059",
+        "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14/season/season-2019-971",
+        "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14/season/season-2015-249"        
     ]
     classes_of_documents = ["infringement", "decision_", "offence_", "protest"]
     links_and_published_times = set()
