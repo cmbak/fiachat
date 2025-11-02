@@ -1,15 +1,14 @@
 import scrapy
 from scrapy.http import Response
-from scrapy.selector import SelectorList
 
 
-class QuotesSpider(scrapy.Spider):
+class DocumentsSpider(scrapy.Spider):
     name = "documents"
     start_urls = [
         "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14/season/season-2025-2071"
     ]
     classes_of_documents = ["infringement", "decision_", "offence_", "protest"]
-    links_and_published_times = []
+    links_and_published_times = set()
 
     def parse(self, response: Response):
         # By default, if at least one grand prix has taken place
@@ -19,19 +18,21 @@ class QuotesSpider(scrapy.Spider):
         # When clicked it sends POST request to https://www.fia.com/decision-document-list/ajax/XXXXX
 
         events = response.xpath('//ul[@class="event-wrapper"]/li/a/@href').getall()
-        # event_ids = [e.split("nojs/"[1]) for e in events]
-        # req_url = response.urljoin(f"/decision-document-list/ajax/{event_id}")
-        # TODO send POST request to here for all events
-        # TODO delay requests
+        event_ids = [e.split("nojs/"[1]) for e in events]
 
-        docs = response.css("ul.document-row-wrapper li.document-row")
-        self.append_published_pdfs(docs)
+        for event_id in event_ids:
+            yield scrapy.Request(
+                url=response.urljoin(f"/decision-document-list/ajax/{event_id}"),
+                method="POST",
+                callback=self.parse_page,
+            )
 
         # TODO send to api for chunking/ingestion
 
-    def append_published_pdfs(self, docs: SelectorList):
-        """Gets all the pdfs and published times visible on a page and appends them as tuples to the list of all the pdfs and times"""
+    def parse_page(self, response: Response):
+        """Gets all the pdfs and published times visible on a page and appends them as tuples to the set of all the pdfs and times"""
 
+        docs = response.css("ul.document-row-wrapper li.document-row")
         anchor_elements = docs.xpath(
             '//div[contains(@class, "node-decision-document")]/a'
         )
@@ -52,4 +53,4 @@ class QuotesSpider(scrapy.Spider):
                 .getall()
             )
 
-            self.links_and_published_times.append(list(zip(pdf_links, published_times)))
+            self.links_and_published_times.update(list(zip(pdf_links, published_times)))
