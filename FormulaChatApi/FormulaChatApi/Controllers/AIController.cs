@@ -24,9 +24,9 @@ public class AIController : ControllerBase
     {
         foreach (var document in publishedDocuments)
         {
-            var text = await _publishedDocumentsService.ExtractTextFromUrlAsync(document.Link);
+            var chunkedText = await _publishedDocumentsService.ExtractChunksFromUrlAsync(document.Link);
             var utcPublishTime = _publishedDocumentsService.ParseTimeToUtc(document.PublishTime, document.PublishTimeZone);
-            var embeddedDoc = _aiService.embed(text, utcPublishTime);
+            var embeddedDoc = _aiService.Embed(chunkedText, utcPublishTime);
         }
     }
 }

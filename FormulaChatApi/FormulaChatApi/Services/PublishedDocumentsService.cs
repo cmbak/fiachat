@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using System.Text;
 using FormulaChatApi.Services.Interfaces;
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.Content;
@@ -8,6 +9,8 @@ namespace FormulaChatApi.Services;
 
 public class PublishedDocumentsService : IPublishedDocumentsService
 {
+    private const int chunkSize = 400;
+    private const int overlap = 20;
     private HttpClient _httpClient;
 
     public PublishedDocumentsService(HttpClient httpClient)
@@ -15,19 +18,29 @@ public class PublishedDocumentsService : IPublishedDocumentsService
         _httpClient = httpClient;
     }
 
-    public async Task<string> ExtractTextFromUrlAsync(string pdfUrl)
+    public async Task<List<string>> ExtractChunksFromUrlAsync(string pdfUrl)
     {
-        var allText = new List<string>();
+        var textChunks = new List<string>();
 
         using var stream = await _httpClient.GetStreamAsync(pdfUrl);
         using var pdf = PdfDocument.Open(stream);
         
+        StringBuilder allText = new StringBuilder();
         foreach (Page page in pdf.GetPages())
         {
-            allText.Add(ContentOrderTextExtractor.GetText(page));
+            allText.Append(ContentOrderTextExtractor.GetText(page) + "\n");
         }
 
-        return String.Join('\n', allText);
+        // TODO naming conv consts
+        textChunks = ChunkText(allText.ToString(), chunkSize, overlap);
+
+        if (textChunks.Count == 0)
+        {
+            // TODO change exception type
+            throw new ApplicationException($"Unable to chunk PDF content from {pdfUrl}");
+        }
+
+        return textChunks;
     }
 
     public DateTimeOffset ParseTimeToUtc(string time, string timeZone)
@@ -48,5 +61,27 @@ public class PublishedDocumentsService : IPublishedDocumentsService
         }
 
         return new DateTimeOffset(dateTime, offset);
+    }
+
+    // From https://www.mongodb.com/docs/atlas/atlas-vector-search/rag/?embedding-model=voyage&language-no-interface=csharp&llm=openai
+    public static List<string> ChunkText(string text, int chunkSize, int overlap)
+    {
+        List<string> chunks = new List<string>();
+        int start = 0;
+        int textLength = text.Length;
+        while (start < textLength)
+        {
+            int end = start + chunkSize;
+            if (end > textLength)
+            {
+                end = textLength;
+            }
+            string chunk = text.Substring(start, end - start);
+            chunks.Add(chunk);
+            // Increment starting point, considering the overlap
+            start += chunkSize - overlap;
+            if (start >= textLength) break;
+        }
+        return chunks;
     }
 }
