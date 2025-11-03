@@ -1,3 +1,3 @@
 ﻿namespace FormulaChatApi.Models;
 
-public record PublishedDocument(string DocumentLink, string PublishTime, string PublishTimeZone);
+public record PublishedDocument(string Link, string PublishTime, string PublishTimeZone);

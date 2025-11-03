@@ -1,7 +1,7 @@
 namespace FormulaChatApi.Controllers;
 
-using System.Globalization;
 using FormulaChatApi.Models;
+using FormulaChatApi.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
@@ -9,40 +9,24 @@ using Microsoft.AspNetCore.Mvc;
 public class AIController : ControllerBase
 {
     private readonly ILogger<AIController> _logger;
+    private IPublishedDocumentsService _publishedDocumentsService;
+    private IAIService _aiService;
 
-    public AIController(ILogger<AIController> logger)
+    public AIController(ILogger<AIController> logger, IPublishedDocumentsService publishedDocumentsService, IAIService aiService)
     {
         _logger = logger;
+        _publishedDocumentsService = publishedDocumentsService;
+        _aiService = aiService;
     }
 
     [HttpPost]
-    public void Create([FromBody] IList<PublishedDocument> publishedDocuments)
+    public async void Create([FromBody] IList<PublishedDocument> publishedDocuments)
     {
         foreach (var document in publishedDocuments)
         {
-            // TODO Get pdf from link
-
-            var utcPublishTime = ParseTimeToUtc(document.PublishTime, document.PublishTimeZone);
+            var text = await _publishedDocumentsService.ExtractTextFromUrlAsync(document.Link);
+            var utcPublishTime = _publishedDocumentsService.ParseTimeToUtc(document.PublishTime, document.PublishTimeZone);
+            var embeddedDoc = _aiService.embed(text, utcPublishTime);
         }
-    }
-
-    private DateTimeOffset ParseTimeToUtc(string time, string timeZone)
-    {
-        TimeSpan offset;
-        string format = "dd.MM.yy HH:mm";
-        CultureInfo provider = new CultureInfo("en-GB");
-
-        var dateTime = DateTime.ParseExact(time, format, provider);
-
-        if (timeZone == "CET")
-        {
-            offset = TimeSpan.FromHours(1);
-        }
-        else
-        {
-            throw new FormatException($"Unknown time zone {timeZone}");
-        }
-
-        return new DateTimeOffset(dateTime, offset);
     }
 }
