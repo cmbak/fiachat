@@ -20,13 +20,13 @@ public class AIController : ControllerBase
     }
 
     [HttpPost]
-    public async void Create([FromBody] IList<PublishedDocument> publishedDocuments)
+    public async Task Create([FromBody] IList<PublishedDocument> publishedDocuments)
     {
         foreach (var document in publishedDocuments)
         {
             var chunkedText = await _publishedDocumentsService.ExtractChunksFromUrlAsync(document.Link);
             var utcPublishTime = _publishedDocumentsService.ParseTimeToUtc(document.PublishTime, document.PublishTimeZone);
-            var embeddedDoc = _aiService.GetEmbeddings(chunkedText, utcPublishTime);
+            var embeddedDoc = await _aiService.GetEmbeddingsAsync(chunkedText, utcPublishTime);
         }
     }
 }

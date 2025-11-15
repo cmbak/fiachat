@@ -7,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<IPublishedDocumentsService, PublishedDocumentsService>();
 builder.Services.AddSingleton<IAIService, AIService>();
 builder.Services.AddSingleton<IDocumentService, DocumentService>();
+builder.Services.AddSingleton<IEmbeddingGeneratorService, EmbeddingGeneratorService>();
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

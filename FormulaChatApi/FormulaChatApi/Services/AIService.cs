@@ -7,7 +7,7 @@ namespace FormulaChatApi.Services;
 
 public class AIService : IAIService
 {
-    public async Task<Dictionary<string, float[]>> GetEmbeddings(List<string> texts, DateTimeOffset publishTime)
+    public async Task<Dictionary<string, float[]>> GetEmbeddingsAsync(List<string> texts, DateTimeOffset publishTime)
     {
         Dictionary<string, float[]> documentData = [];
 
