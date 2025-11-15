@@ -63,7 +63,7 @@ public class PublishedDocumentsService : IPublishedDocumentsService
     }
 
     // From https://www.mongodb.com/docs/atlas/atlas-vector-search/rag/?embedding-model=voyage&language-no-interface=csharp&llm=openai
-    public static List<string> ChunkText(string text, int chunkSize, int overlap)
+    public List<string> ChunkText(string text, int chunkSize, int overlap)
     {
         var chunks = new List<string>();
         var start = 0;
