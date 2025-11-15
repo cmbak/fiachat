@@ -9,8 +9,8 @@ using Microsoft.AspNetCore.Mvc;
 public class AIController : ControllerBase
 {
     private readonly ILogger<AIController> _logger;
-    private IPublishedDocumentsService _publishedDocumentsService;
-    private IAIService _aiService;
+    private readonly IPublishedDocumentsService _publishedDocumentsService;
+    private readonly IAIService _aiService;
 
     public AIController(ILogger<AIController> logger, IPublishedDocumentsService publishedDocumentsService, IAIService aiService)
     {
@@ -26,7 +26,7 @@ public class AIController : ControllerBase
         {
             var chunkedText = await _publishedDocumentsService.ExtractChunksFromUrlAsync(document.Link);
             var utcPublishTime = _publishedDocumentsService.ParseTimeToUtc(document.PublishTime, document.PublishTimeZone);
-            var embeddedDoc = _aiService.Embed(chunkedText, utcPublishTime);
+            var embeddedDoc = _aiService.GetEmbeddings(chunkedText, utcPublishTime);
         }
     }
 }

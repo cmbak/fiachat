@@ -9,9 +9,9 @@ namespace FormulaChatApi.Services;
 
 public class PublishedDocumentsService : IPublishedDocumentsService
 {
-    private const int chunkSize = 400;
-    private const int overlap = 20;
-    private HttpClient _httpClient;
+    private const int ChunkSize = 400;
+    private const int Overlap = 20;
+    private readonly HttpClient _httpClient;
 
     public PublishedDocumentsService(HttpClient httpClient)
     {
@@ -22,17 +22,16 @@ public class PublishedDocumentsService : IPublishedDocumentsService
     {
         var textChunks = new List<string>();
 
-        using var stream = await _httpClient.GetStreamAsync(pdfUrl);
+        await using var stream = await _httpClient.GetStreamAsync(pdfUrl);
         using var pdf = PdfDocument.Open(stream);
         
-        StringBuilder allText = new StringBuilder();
-        foreach (Page page in pdf.GetPages())
+        var allText = new StringBuilder();
+        foreach (var page in pdf.GetPages())
         {
             allText.Append(ContentOrderTextExtractor.GetText(page) + "\n");
         }
-
-        // TODO naming conv consts
-        textChunks = ChunkText(allText.ToString(), chunkSize, overlap);
+        
+        textChunks = ChunkText(allText.ToString(), ChunkSize, Overlap);
 
         if (textChunks.Count == 0)
         {
@@ -46,8 +45,8 @@ public class PublishedDocumentsService : IPublishedDocumentsService
     public DateTimeOffset ParseTimeToUtc(string time, string timeZone)
     {
         TimeSpan offset;
-        string format = "dd.MM.yy HH:mm";
-        CultureInfo provider = new CultureInfo("en-GB");
+        var format = "dd.MM.yy HH:mm";
+        var provider = new CultureInfo("en-GB");
 
         var dateTime = DateTime.ParseExact(time, format, provider);
 
@@ -66,18 +65,22 @@ public class PublishedDocumentsService : IPublishedDocumentsService
     // From https://www.mongodb.com/docs/atlas/atlas-vector-search/rag/?embedding-model=voyage&language-no-interface=csharp&llm=openai
     public static List<string> ChunkText(string text, int chunkSize, int overlap)
     {
-        List<string> chunks = new List<string>();
-        int start = 0;
-        int textLength = text.Length;
+        var chunks = new List<string>();
+        var start = 0;
+        var textLength = text.Length;
+        
         while (start < textLength)
         {
-            int end = start + chunkSize;
+            var end = start + chunkSize;
+            
             if (end > textLength)
             {
                 end = textLength;
             }
-            string chunk = text.Substring(start, end - start);
+            
+            var chunk = text.Substring(start, end - start);
             chunks.Add(chunk);
+            
             // Increment starting point, considering the overlap
             start += chunkSize - overlap;
             if (start >= textLength) break;

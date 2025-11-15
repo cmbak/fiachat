@@ -13,8 +13,9 @@ public class AIService : IAIService
 
         try
         {
-            using HttpClient client = new HttpClient();
+            using var client = new HttpClient();
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", VoyageApiKey);
+            
             var requestBody = new
             {
                 input = texts,
@@ -27,24 +28,24 @@ public class AIService : IAIService
                 System.Text.Encoding.UTF8,
                 "application/json");
 
-            HttpResponseMessage response = await client.PostAsync(ApiEndpoint, content);
+            var response = await client.PostAsync(ApiEndpoint, content);
 
             if (!response.IsSuccessStatusCode)
             {
                 throw new ApplicationException($"Error calling Voyage API: {response.ReasonPhrase}");
             }
 
-            string responseBody = await response.Content.ReadAsStringAsync();
+            var responseBody = await response.Content.ReadAsStringAsync();
             var embeddingResponse = JsonSerializer.Deserialize<EmbeddingResponse>(responseBody);
 
             if (embeddingResponse?.Data != null)
             {
                 foreach (var embeddingResult in embeddingResponse.Data)
                 {
-                    if (embeddingResult.Index < texts.Length)
+                    if (embeddingResult.Index < texts.Count)
                     {
                         documentData[texts[embeddingResult.Index]] =
-                            embeddingResult.Embedding.Select(embedding => (float)embedding).ToArray();
+                            embeddingResult.Embedding.Select(embedding => (float) embedding).ToArray();
                     }
                 }
             }
