@@ -15,7 +15,12 @@ public class DocumentService : IDocumentService
     public async Task AddDocumentsAsync(Dictionary<string, float[]> embeddings)
     {
         var documents = embeddings.Select(
-            embedding => new Document { Text = embedding.Key, Embedding = embedding.Value })
+            embedding => new Document
+            (
+                embedding.Key, 
+                embedding.Value,
+                DateTimeOffset.Now
+            ))
             .ToList();
 
         await _documentRepository.InsertManyAsync(documents);
