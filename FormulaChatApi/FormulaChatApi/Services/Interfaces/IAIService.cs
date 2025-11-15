@@ -2,5 +2,5 @@
 
 public interface IAIService
 {
-    public void Embed(List<string> text, DateTimeOffset publishTime);
+    public Task<Dictionary<string, float[]>> GetEmbeddings(List<string> text, DateTimeOffset publishTime);
 }
