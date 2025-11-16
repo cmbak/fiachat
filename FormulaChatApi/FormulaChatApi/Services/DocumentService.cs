@@ -12,14 +12,14 @@ public class DocumentService : IDocumentService
         _documentRepository = documentRepository;
     }
 
-    public async Task AddDocumentsAsync(Dictionary<string, float[]> embeddings)
+    public async Task AddDocumentsAsync(Dictionary<string, float[]> embeddings, DateTimeOffset publishTime)
     {
         var documents = embeddings.Select(
             embedding => new Document
             (
                 embedding.Key, 
                 embedding.Value,
-                DateTimeOffset.Now
+                publishTime
             ))
             .ToList();
 

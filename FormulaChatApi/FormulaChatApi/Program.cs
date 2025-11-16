@@ -1,13 +1,26 @@
+using FormulaChatApi.Clients;
 using FormulaChatApi.Services;
 using FormulaChatApi.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Configuration.AddEnvironmentVariables();
 
 // Add services to the container.
 builder.Services.AddSingleton<IPublishedDocumentsService, PublishedDocumentsService>();
 builder.Services.AddSingleton<IAIService, AIService>();
 builder.Services.AddSingleton<IDocumentService, DocumentService>();
 builder.Services.AddSingleton<IEmbeddingGeneratorService, EmbeddingGeneratorService>();
+builder.Services.AddSingleton<IGeminiClient, GeminiClient>();
+
+builder.Services.AddHttpClient("EmbeddingClient", httpClient =>
+{
+    httpClient.BaseAddress =
+        new Uri("https://generativelanguage.googleapis.com/v1beta/models/");
+
+    httpClient.DefaultRequestHeaders.Add("x-goog-api-key", builder.Configuration["Gemini:ApiKey"]);
+    httpClient.DefaultRequestHeaders.Add("Content-Type", "application/json");
+});
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

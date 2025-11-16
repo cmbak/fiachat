@@ -10,13 +10,13 @@ public class AIController : ControllerBase
 {
     private readonly ILogger<AIController> _logger;
     private readonly IPublishedDocumentsService _publishedDocumentsService;
-    private readonly IAIService _aiService;
+    private readonly IEmbeddingGeneratorService _embeddingGeneratorService;
 
-    public AIController(ILogger<AIController> logger, IPublishedDocumentsService publishedDocumentsService, IAIService aiService)
+    public AIController(ILogger<AIController> logger, IPublishedDocumentsService publishedDocumentsService, IEmbeddingGeneratorService embeddingGeneratorService)
     {
         _logger = logger;
         _publishedDocumentsService = publishedDocumentsService;
-        _aiService = aiService;
+        _embeddingGeneratorService = embeddingGeneratorService;
     }
 
     [HttpPost]
@@ -26,7 +26,7 @@ public class AIController : ControllerBase
         {
             var chunkedText = await _publishedDocumentsService.ExtractChunksFromUrlAsync(document.Link);
             var utcPublishTime = _publishedDocumentsService.ParseTimeToUtc(document.PublishTime, document.PublishTimeZone);
-            var embeddedDoc = await _aiService.GetEmbeddingsAsync(chunkedText, utcPublishTime);
+            await _embeddingGeneratorService.GenerateEmbeddingsAsync(chunkedText, utcPublishTime); 
         }
     }
 }

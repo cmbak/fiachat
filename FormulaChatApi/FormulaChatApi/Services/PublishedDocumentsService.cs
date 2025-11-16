@@ -2,7 +2,6 @@
 using System.Text;
 using FormulaChatApi.Services.Interfaces;
 using UglyToad.PdfPig;
-using UglyToad.PdfPig.Content;
 using UglyToad.PdfPig.DocumentLayoutAnalysis.TextExtractor;
 
 namespace FormulaChatApi.Services;

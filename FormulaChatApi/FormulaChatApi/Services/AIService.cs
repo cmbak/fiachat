@@ -1,52 +1,37 @@
-﻿using System.Net.Http.Headers;
-using System.Text.Json;
-using FormulaChatApi.Models;
+﻿using FormulaChatApi.Clients;
 using FormulaChatApi.Services.Interfaces;
 
 namespace FormulaChatApi.Services;
 
 public class AIService : IAIService
 {
+    private IGeminiClient _geminiClient;
+
+    public AIService(IGeminiClient geminiClient)
+    {
+        _geminiClient = geminiClient;
+    }
+
     public async Task<Dictionary<string, float[]>> GetEmbeddingsAsync(List<string> texts, DateTimeOffset publishTime)
     {
         Dictionary<string, float[]> documentData = [];
 
         try
         {
-            using var client = new HttpClient();
-            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", VoyageApiKey);
+            var embeddingResponse = await _geminiClient.GetEmbeddingResponseAsync(texts);
             
-            var requestBody = new
+            if (embeddingResponse == null)
             {
-                input = texts,
-                model = EmbeddingModelName,
-                truncation = true
-            };
-
-            var content = new StringContent(
-                JsonSerializer.Serialize(requestBody),
-                System.Text.Encoding.UTF8,
-                "application/json");
-
-            var response = await client.PostAsync(ApiEndpoint, content);
-
-            if (!response.IsSuccessStatusCode)
-            {
-                throw new ApplicationException($"Error calling Voyage API: {response.ReasonPhrase}");
+                return documentData;
             }
-
-            var responseBody = await response.Content.ReadAsStringAsync();
-            var embeddingResponse = JsonSerializer.Deserialize<EmbeddingResponse>(responseBody);
-
-            if (embeddingResponse?.Data != null)
+            
+            // TODO remove use of index
+            foreach (var embeddingResult in embeddingResponse)
             {
-                foreach (var embeddingResult in embeddingResponse.Data)
+                if (embeddingResult.Index < texts.Count)
                 {
-                    if (embeddingResult.Index < texts.Count)
-                    {
-                        documentData[texts[embeddingResult.Index]] =
-                            embeddingResult.Embedding.Select(embedding => (float) embedding).ToArray();
-                    }
+                    documentData[texts[embeddingResult.Index]] =
+                        embeddingResult.Embedding.Select(embedding => (float) embedding).ToArray();
                 }
             }
 

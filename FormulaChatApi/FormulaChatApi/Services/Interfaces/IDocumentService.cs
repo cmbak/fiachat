@@ -2,5 +2,5 @@
 
 public interface IDocumentService
 {
-    public Task AddDocumentsAsync(Dictionary<string, float[]> embeddings);
+    public Task AddDocumentsAsync(Dictionary<string, float[]> embeddings, DateTimeOffset publishTime);
 }

@@ -13,7 +13,7 @@ public class EmbeddingGeneratorService : IEmbeddingGeneratorService
         _documentService = documentService;
     }
 
-    public async Task GenerateEmbeddings(List<string> textChunks, DateTimeOffset time)
+    public async Task GenerateEmbeddingsAsync(List<string> textChunks, DateTimeOffset time)
     {
         var docs = new Dictionary<string, float[]>();
         try
@@ -34,6 +34,6 @@ public class EmbeddingGeneratorService : IEmbeddingGeneratorService
             throw new ApplicationException($"Error creating embeddings for text chunk {e.Message}");
         }
 
-        await _documentService.AddDocumentsAsync(docs);
+        await _documentService.AddDocumentsAsync(docs, time);
     }
 }
