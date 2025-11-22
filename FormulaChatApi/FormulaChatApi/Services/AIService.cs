@@ -5,7 +5,7 @@ namespace FormulaChatApi.Services;
 
 public class AIService : IAIService
 {
-    private IGeminiClient _geminiClient;
+    private readonly IGeminiClient _geminiClient;
 
     public AIService(IGeminiClient geminiClient)
     {
@@ -25,14 +25,9 @@ public class AIService : IAIService
                 return documentData;
             }
             
-            // TODO remove use of index
-            foreach (var embeddingResult in embeddingResponse)
+            for (var i = 0; i < texts.Count; i++)
             {
-                if (embeddingResult.Index < texts.Count)
-                {
-                    documentData[texts[embeddingResult.Index]] =
-                        embeddingResult.Embedding.Select(embedding => (float) embedding).ToArray();
-                }
+                documentData[texts[i]] = embeddingResponse[i].Values.ToArray();
             }
 
             return documentData;
