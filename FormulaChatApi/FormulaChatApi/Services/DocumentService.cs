@@ -14,6 +14,11 @@ public class DocumentService : IDocumentService
 
     public async Task AddDocumentsAsync(Dictionary<string, float[]> embeddings, DateTimeOffset publishTime)
     {
+        if (embeddings.Count == 0)
+        {
+            throw new ArgumentException("Cannot insert document with no embeddings");
+        }
+        
         var documents = embeddings.Select(
             embedding => new Document
             (
