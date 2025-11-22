@@ -1,6 +1,5 @@
 ﻿using AutoFixture;
 using FormulaChatApi.Models;
-using FormulaChatApi.Models.EmbeddingRequest;
 using FormulaChatApi.Services;
 using FormulaChatApi.Services.Interfaces;
 using NSubstitute;
