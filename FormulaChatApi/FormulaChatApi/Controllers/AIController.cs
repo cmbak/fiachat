@@ -20,7 +20,8 @@ public class AIController : ControllerBase
     }
 
     [HttpPost]
-    public async Task Create([FromBody] IList<PublishedDocument> publishedDocuments)
+    // TODO check action return type
+    public async Task<ActionResult> Create([FromBody] IList<PublishedDocument> publishedDocuments)
     {
         foreach (var document in publishedDocuments)
         {
@@ -28,5 +29,7 @@ public class AIController : ControllerBase
             var utcPublishTime = _publishedDocumentsService.ParseTimeToUtc(document.PublishTime, document.PublishTimeZone);
             await _embeddingGeneratorService.GenerateEmbeddingsAsync(chunkedText, utcPublishTime); 
         }
+
+        return Created();
     }
 }

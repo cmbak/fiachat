@@ -15,6 +15,11 @@ public class EmbeddingGeneratorService : IEmbeddingGeneratorService
 
     public async Task GenerateEmbeddingsAsync(List<string> textChunks, DateTimeOffset time)
     {
+        if (textChunks.Count == 0) 
+        {
+            throw new ArgumentException("Text chunks must be provided");    
+        }
+        
         var docs = new Dictionary<string, float[]>();
         try
         {
