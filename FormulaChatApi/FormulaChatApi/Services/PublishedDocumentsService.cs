@@ -19,8 +19,6 @@ public class PublishedDocumentsService : IPublishedDocumentsService
 
     public async Task<List<string>> ExtractChunksFromUrlAsync(string pdfUrl)
     {
-        var textChunks = new List<string>();
-
         await using var stream = await _httpClient.GetStreamAsync(pdfUrl);
         using var pdf = PdfDocument.Open(stream);
         
@@ -30,7 +28,7 @@ public class PublishedDocumentsService : IPublishedDocumentsService
             allText.Append(ContentOrderTextExtractor.GetText(page) + "\n");
         }
         
-        textChunks = ChunkText(allText.ToString(), ChunkSize, Overlap);
+        var textChunks = ChunkText(allText.ToString(), ChunkSize, Overlap);
 
         if (textChunks.Count == 0)
         {

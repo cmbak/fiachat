@@ -6,7 +6,7 @@ namespace FormulaChatApi.Tests;
 
 public class PublishedDocumentsServiceTests
 {
-    private IPublishedDocumentsService _sut;
+    private readonly IPublishedDocumentsService _sut;
     private readonly HttpClient _client;
 
     public PublishedDocumentsServiceTests()
@@ -39,4 +39,7 @@ public class PublishedDocumentsServiceTests
         // Act/Assert
         Assert.Throws<FormatException>(() => _sut.ParseTimeToUtc(time, timeZone));
     }
+    
+    // TODO chunk tests
+    // TODO Extract chunk tests
 }

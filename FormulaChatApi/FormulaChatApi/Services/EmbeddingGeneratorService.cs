@@ -5,17 +5,15 @@ namespace FormulaChatApi.Services;
 public class EmbeddingGeneratorService : IEmbeddingGeneratorService
 {
     private readonly IAIService _aiService;
-    private readonly IDocumentService _documentService;
 
-    public EmbeddingGeneratorService(IAIService aiService, IDocumentService documentService)
+    public EmbeddingGeneratorService(IAIService aiService)
     {
         _aiService = aiService;
-        _documentService = documentService;
     }
 
-    public async Task GenerateEmbeddingsAsync(List<string> textChunks, DateTimeOffset time)
+    public async Task<Dictionary<string, float[]>> GenerateEmbeddingsAsync(List<string> textChunks, DateTimeOffset time)
     {
-        if (textChunks.Count == 0) 
+        if (textChunks == null || textChunks.Count == 0) 
         {
             throw new ArgumentException("Text chunks must be provided");    
         }
@@ -39,6 +37,6 @@ public class EmbeddingGeneratorService : IEmbeddingGeneratorService
             throw new ApplicationException($"Error creating embeddings for text chunk {e.Message}");
         }
 
-        await _documentService.AddDocumentsAsync(docs, time);
+        return docs;
     }
 }

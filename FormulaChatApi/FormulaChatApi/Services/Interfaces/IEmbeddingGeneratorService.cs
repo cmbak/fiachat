@@ -2,5 +2,5 @@
 
 public interface IEmbeddingGeneratorService
 {
-    public Task GenerateEmbeddingsAsync(List<string> textChunks, DateTimeOffset time);
+    public Task<Dictionary<string, float[]>> GenerateEmbeddingsAsync(List<string> textChunks, DateTimeOffset time);
 }
