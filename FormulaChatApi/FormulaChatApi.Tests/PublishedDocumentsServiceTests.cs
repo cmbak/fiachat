@@ -1,4 +1,5 @@
-﻿using FormulaChatApi.Services;
+﻿using FluentAssertions;
+using FormulaChatApi.Services;
 using FormulaChatApi.Services.Interfaces;
 using NSubstitute;
 
@@ -40,6 +41,46 @@ public class PublishedDocumentsServiceTests
         Assert.Throws<FormatException>(() => _sut.ParseTimeToUtc(time, timeZone));
     }
     
+    [Fact]
+    public async Task ExtractChunksFromUrlAsync_WithNoUrl_ThrowsException()
+    {
+        // Arrange
+        var url = "";
+        
+        // Act
+        var act = () => _sut.ExtractChunksFromUrlAsync(url);
+        
+        // Assert
+        await act.Should().ThrowAsync<ArgumentException>();
+    }
+
+    [Fact]
+
+    public async Task ExtractChunksFromUrlAsync_WithValidUrl_DoesNotThrowException()
+    {
+        // Arrange
+        var url = "https://valid-url.com";
+        
+        // Act
+        var act = () => _sut.ExtractChunksFromUrlAsync(url);
+        
+        // Assert
+        await act.Should().NotThrowAsync();
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("1")]
+    [InlineData("http://google.")]
+    public async Task ExtractChunksFromUrlAsync_WithInvalidUrl_ThrowsException(string invalidUrl)
+    {
+        // Act
+        var act = () => _sut.ExtractChunksFromUrlAsync(invalidUrl);
+        
+        // Assert
+          await act.Should().ThrowAsync<InvalidOperationException>();
+    }
+    
     // TODO chunk tests
-    // TODO Extract chunk tests
 }

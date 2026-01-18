@@ -20,6 +20,7 @@ public class PublishedDocumentsService : IPublishedDocumentsService
     public async Task<List<string>> ExtractChunksFromUrlAsync(string pdfUrl)
     {
         await using var stream = await _httpClient.GetStreamAsync(pdfUrl);
+        
         using var pdf = PdfDocument.Open(stream);
         
         var allText = new StringBuilder();
