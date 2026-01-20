@@ -12,6 +12,7 @@ builder.Services.AddSingleton<IAIService, AIService>();
 builder.Services.AddSingleton<IDocumentService, DocumentService>();
 builder.Services.AddSingleton<IEmbeddingGeneratorService, EmbeddingGeneratorService>();
 builder.Services.AddSingleton<IGeminiClient, GeminiClient>();
+builder.Services.AddSingleton<IUrlValidationService, UrlValidationService>();
 
 builder.Services.AddHttpClient("EmbeddingClient", httpClient =>
 {

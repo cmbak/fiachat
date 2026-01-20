@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using FormulaChatApi.Services.Interfaces;
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.DocumentLayoutAnalysis.TextExtractor;
@@ -11,14 +12,26 @@ public class PublishedDocumentsService : IPublishedDocumentsService
     private const int ChunkSize = 400;
     private const int Overlap = 20;
     private readonly HttpClient _httpClient;
+    private readonly IUrlValidationService _urlValidation;
 
-    public PublishedDocumentsService(HttpClient httpClient)
+    public PublishedDocumentsService(HttpClient httpClient, IUrlValidationService urlValidation)
     {
         _httpClient = httpClient;
+        _urlValidation = urlValidation;
     }
 
     public async Task<List<string>> ExtractChunksFromUrlAsync(string pdfUrl)
     {
+        if (string.IsNullOrWhiteSpace(pdfUrl))
+        {
+            throw new ArgumentNullException($"Url {pdfUrl} is null or empty. Please provide a valid pdf url");
+        }
+
+        if (!_urlValidation.IsValidUrl(pdfUrl))
+        {
+            throw new ArgumentException($"Invalid Url {pdfUrl}. Please provide a valid url");
+        }
+        
         await using var stream = await _httpClient.GetStreamAsync(pdfUrl);
         
         using var pdf = PdfDocument.Open(stream);
