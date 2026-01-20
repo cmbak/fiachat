@@ -60,4 +60,6 @@ class DocumentsSpider(scrapy.Spider):
                 .getall()
             )
 
+            # TODO separate date time and time zone
+
             self.links_and_published_times.update(list(zip(pdf_links, published_times)))
