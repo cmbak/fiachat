@@ -47,7 +47,7 @@ public class PublishedDocumentsService : IPublishedDocumentsService
         if (textChunks.Count == 0)
         {
             // TODO change exception type
-            throw new ApplicationException($"Unable to chunk PDF content from {pdfUrl}");
+            throw new ApplicationException($"No text was chunked from {pdfUrl}");
         }
 
         return textChunks;
@@ -76,6 +76,16 @@ public class PublishedDocumentsService : IPublishedDocumentsService
     // From https://www.mongodb.com/docs/atlas/atlas-vector-search/rag/?embedding-model=voyage&language-no-interface=csharp&llm=openai
     public List<string> ChunkText(string text, int chunkSize, int overlap)
     {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            throw new ArgumentNullException($"Text {text} is null or empty. Please provide text to chunk");
+        }
+
+        if (chunkSize == overlap)
+        {
+            throw new ArgumentException($"Chunk size {chunkSize} and overlap {overlap} cannot be the same");
+        }
+        
         var chunks = new List<string>();
         var start = 0;
         var textLength = text.Length;

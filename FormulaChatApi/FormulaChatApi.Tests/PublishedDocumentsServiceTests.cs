@@ -8,13 +8,12 @@ namespace FormulaChatApi.Tests;
 public class PublishedDocumentsServiceTests
 {
     private readonly IPublishedDocumentsService _sut;
-    private readonly HttpClient _client;
 
     public PublishedDocumentsServiceTests()
     {
-        _client = Substitute.For<HttpClient>();
+        var client = Substitute.For<HttpClient>();
         var urlValidator = Substitute.For<IUrlValidationService>();
-        _sut = new PublishedDocumentsService(_client, urlValidator);
+        _sut = new PublishedDocumentsService(client, urlValidator);
     }
 
     [Fact]
@@ -79,5 +78,46 @@ public class PublishedDocumentsServiceTests
         await act.Should().ThrowAsync<ArgumentException>(); 
     }
 
-// TODO chunk tests
+    [Fact]
+    public void ChunkText_WithNoText_ThrowsArgumentException()
+    {
+        // Arrange
+        var text = "";
+
+        // Act
+        var act = () => _sut.ChunkText(text, chunkSize: 5, overlap: 0);
+
+        // Assert
+        act.Should().Throw<ArgumentException>();
+    }
+
+    [Fact]
+    public void ChunkText_WithText_ChunksText()
+    {
+        // Arrange
+        var text = "The quick brown fox jumped over the lazy dog";
+        
+        // Act
+        var result = _sut.ChunkText(text, chunkSize: 5, overlap: 0);
+        
+        // Assert
+        result.Should().NotBeNull();
+        result.Count.Should().BeGreaterThan(1);
+    }
+
+    [Theory]
+    [InlineData(5)]
+    [InlineData(10)]
+    [InlineData(15)]
+    public void ChunkText_WithSameChunkSizeAndOverlap_ThrowsArgumentException(int sizeAndOverlap)
+    {
+        // Arrange
+        var text = "The quick brown fox jumped over the lazy dog";
+        
+        // Act
+        var act = () => _sut.ChunkText(text, sizeAndOverlap, sizeAndOverlap);
+        
+        // Assert
+        act.Should().Throw<ArgumentException>();
+    }
 }
