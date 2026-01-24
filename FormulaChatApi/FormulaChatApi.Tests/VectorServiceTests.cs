@@ -6,15 +6,15 @@ using NSubstitute;
 
 namespace FormulaChatApi.Tests;
 
-public class DocumentServiceTests
+public class VectorServiceTests
 {
-    private readonly IDocumentService _documentService;
-    private readonly IDocumentRepository _documentRepository;
+    private readonly IVectorService _documentService;
+    private readonly IVectorRepository _documentRepository;
 
-    public DocumentServiceTests()
+    public VectorServiceTests()
     {
-        _documentRepository = Substitute.For<IDocumentRepository>();
-        _documentService = new DocumentService(_documentRepository);
+        _documentRepository = Substitute.For<IVectorRepository>();
+        _documentService = new VectorService(_documentRepository);
     }
 
     [Fact]
@@ -30,7 +30,7 @@ public class DocumentServiceTests
         _documentService.AddDocumentsAsync(embeddings, time);
 
         // Assert
-        var expectedDocs = embeddings.Select(embedding => new Document(
+        var expectedDocs = embeddings.Select(embedding => new VectorDocument(
             embedding.Key,
             embedding.Value,
             time
@@ -39,7 +39,7 @@ public class DocumentServiceTests
         _documentRepository
             .Received()
             .InsertManyAsync(
-                Arg.Is<List<Document>>(docs => docs.SequenceEqual(expectedDocs))
+                Arg.Is<List<VectorDocument>>(docs => docs.SequenceEqual(expectedDocs))
             );
     }
 

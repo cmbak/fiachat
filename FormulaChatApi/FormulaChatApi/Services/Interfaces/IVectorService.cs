@@ -1,6 +1,7 @@
 ﻿namespace FormulaChatApi.Services.Interfaces;
 
-public interface IDocumentService
+public interface IVectorService
 {
     public Task AddDocumentsAsync(Dictionary<string, float[]> embeddings, DateTimeOffset publishTime);
+    public Task<string> CreateVectorIndexAsync();
 }

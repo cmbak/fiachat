@@ -14,7 +14,7 @@ public class EmbeddingGeneratorServiceTests
     public EmbeddingGeneratorServiceTests()
     {
         _aiService = Substitute.For<IAIService>();
-        Substitute.For<IDocumentService>();
+        Substitute.For<IVectorService>();
         _embeddingGeneratorService = new EmbeddingGeneratorService(_aiService);
     }
     

@@ -11,9 +11,9 @@ public class AIController : ControllerBase
     private readonly ILogger<AIController> _logger;
     private readonly IPublishedDocumentsService _publishedDocumentsService;
     private readonly IEmbeddingGeneratorService _embeddingGeneratorService;
-    private readonly IDocumentService _documentService;
+    private readonly IVectorService _documentService;
 
-    public AIController(ILogger<AIController> logger, IPublishedDocumentsService publishedDocumentsService, IEmbeddingGeneratorService embeddingGeneratorService, IDocumentService documentService)
+    public AIController(ILogger<AIController> logger, IPublishedDocumentsService publishedDocumentsService, IEmbeddingGeneratorService embeddingGeneratorService, IVectorService documentService)
     {
         _logger = logger;
         _publishedDocumentsService = publishedDocumentsService;
