@@ -1,4 +1,5 @@
 ﻿using FormulaChatApi.Models.EmbeddingRequest;
+using Google.GenAI;
 
 namespace FormulaChatApi.Clients;
 
@@ -43,5 +44,25 @@ public class GeminiClient : IGeminiClient
         var content = await response.Content.ReadFromJsonAsync<EmbeddingResponse>();
         
         return content?.Embeddings;
+    }
+
+    public async Task<string?> GenerateAnswerAsync(string question, string context)
+    {
+        // TODO check
+        await using var client = new Client(apiKey: "");
+
+        var prompt = $"""
+                         You are an unbiased database of historical F1 stewarding decisions.
+                         Answer the following question based on the given context without making up anything.
+                         Context: {context}
+                         Question: {question}
+                         """;
+        
+        var response = await client.Models.GenerateContentAsync(
+            model: "gemini-3-flash", contents: prompt
+        );
+        
+        Console.WriteLine(response);
+        return response.Candidates?[0].Content?.Parts?[0].Text;
     }
 }

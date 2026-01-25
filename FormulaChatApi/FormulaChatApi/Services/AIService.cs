@@ -38,4 +38,11 @@ public class AIService : IAIService
             throw new ApplicationException(e.Message);
         }
     }
+
+    public async Task<string> GenerateAnswerAsync(string question, string context)
+    {
+        var response = await _geminiClient.GenerateAnswerAsync(question, context);
+
+        return response ?? throw new ApplicationException("No response from AI client");
+    }
 }

@@ -49,6 +49,7 @@ public class VectorRepository : IVectorRepository
                 Thread.Sleep(5000);
             }
         }
+        Console.WriteLine("index created");
     }
 
     public async Task<List<BsonDocument>?> PerformVectorQueryAsync(BsonDocument[] queryPipeline)
