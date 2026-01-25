@@ -1,6 +1,7 @@
 ﻿using FormulaChatApi.Models;
 using FormulaChatApi.Services.Interfaces;
 using Microsoft.Extensions.Options;
+using MongoDB.Bson;
 using MongoDB.Driver;
 
 namespace FormulaChatApi.Services;
@@ -48,6 +49,12 @@ public class VectorRepository : IVectorRepository
                 Thread.Sleep(5000);
             }
         }
+    }
+
+    public async Task<List<BsonDocument>?> PerformVectorQueryAsync(BsonDocument[] queryPipeline)
+    {
+        var res = await GetCollection().AggregateAsync<BsonDocument>(queryPipeline);
+        return await res.ToListAsync();
     }
 
     private IMongoCollection<VectorDocument> GetCollection() =>

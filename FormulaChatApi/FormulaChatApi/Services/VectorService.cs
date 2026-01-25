@@ -1,5 +1,6 @@
 ﻿using FormulaChatApi.Models;
 using FormulaChatApi.Services.Interfaces;
+using MongoDB.Bson;
 using MongoDB.Driver;
 
 namespace FormulaChatApi.Services;
@@ -52,5 +53,45 @@ public class VectorService : IVectorService
         }
 
         return $"{indexName} is ready for querying";
+    }
+    
+    public async Task<List<BsonDocument>?> PerformVectorQueryAsync(float[] vector)
+    {
+        var vectorSearchStage = new BsonDocument
+        {
+            {
+                "$vectorSearch",
+                new BsonDocument
+                {
+                    { "index", "vector_index" },
+                    { "path", "embedding" },
+                    { "queryVector", new BsonArray(vector) },
+                    { "exact", true },
+                    { "limit", 5 }
+                }
+            }
+        };
+
+        var projectStage = new BsonDocument
+        {
+            {
+                "$project",
+                new BsonDocument()
+                {
+                    { "_id", 0 },
+                    { "text", 1 },
+                    {
+                        "score",
+                        new BsonDocument
+                        {
+                            { "$meta", "vectorSearchScore" }
+                        }
+                    }
+                }
+            }
+        };
+
+        var pipeline = new[] { vectorSearchStage, projectStage };
+        return await _vectorRepository.PerformVectorQueryAsync(pipeline);
     }
 }
