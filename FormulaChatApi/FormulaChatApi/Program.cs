@@ -1,18 +1,23 @@
 using FormulaChatApi.Clients;
+using FormulaChatApi.Models;
 using FormulaChatApi.Services;
 using FormulaChatApi.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Configuration.AddEnvironmentVariables();
+builder.Services.Configure<RagDbSettings>(
+    builder.Configuration.GetSection("RagDbSettings"));
 
 // Add services to the container.
 builder.Services.AddSingleton<IPublishedDocumentsService, PublishedDocumentsService>();
 builder.Services.AddSingleton<IAIService, AIService>();
-builder.Services.AddSingleton<IDocumentService, DocumentService>();
+builder.Services.AddSingleton<IVectorRepository, VectorRepository>();
+builder.Services.AddSingleton<IVectorService, VectorService>();
 builder.Services.AddSingleton<IEmbeddingGeneratorService, EmbeddingGeneratorService>();
 builder.Services.AddSingleton<IGeminiClient, GeminiClient>();
 builder.Services.AddSingleton<IUrlValidationService, UrlValidationService>();
+
 
 builder.Services.AddHttpClient("EmbeddingClient", httpClient =>
 {
@@ -22,6 +27,8 @@ builder.Services.AddHttpClient("EmbeddingClient", httpClient =>
     httpClient.DefaultRequestHeaders.Add("x-goog-api-key", builder.Configuration["Gemini:ApiKey"]);
     httpClient.DefaultRequestHeaders.Add("Content-Type", "application/json");
 });
+
+builder.Services.AddHostedService<VectorDbInitialiserService>();
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
