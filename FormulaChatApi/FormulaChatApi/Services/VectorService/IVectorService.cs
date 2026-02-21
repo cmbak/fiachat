@@ -1,6 +1,6 @@
 ﻿using MongoDB.Bson;
 
-namespace FormulaChatApi.Services.Interfaces;
+namespace FormulaChatApi.Services.VectorService;
 
 public interface IVectorService
 {

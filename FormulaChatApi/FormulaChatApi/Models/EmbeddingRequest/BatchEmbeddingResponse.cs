@@ -2,7 +2,7 @@
 
 namespace FormulaChatApi.Models.EmbeddingRequest;
 
-public class EmbeddingResponse
+public class BatchEmbeddingResponse
 {
     [JsonPropertyName("embeddings")]
     public List<Embedding> Embeddings { get; set; } = [];

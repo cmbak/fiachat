@@ -1,4 +1,5 @@
 ﻿using FormulaChatApi.Services.Interfaces;
+using FormulaChatApi.Services.VectorService;
 
 namespace FormulaChatApi.Services;
 

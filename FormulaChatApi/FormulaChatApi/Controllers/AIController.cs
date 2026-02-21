@@ -1,7 +1,10 @@
+using FormulaChatApi.Services.QuestionService;
+using FormulaChatApi.Services.VectorService;
+
 namespace FormulaChatApi.Controllers;
 
-using FormulaChatApi.Models;
-using FormulaChatApi.Services.Interfaces;
+using Models;
+using Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
@@ -12,13 +15,17 @@ public class AIController : ControllerBase
     private readonly IPublishedDocumentsService _publishedDocumentsService;
     private readonly IEmbeddingGeneratorService _embeddingGeneratorService;
     private readonly IVectorService _documentService;
+    private readonly IAIService _aiService;
+    private readonly IQuestionService _queryService;
 
-    public AIController(ILogger<AIController> logger, IPublishedDocumentsService publishedDocumentsService, IEmbeddingGeneratorService embeddingGeneratorService, IVectorService documentService)
+    public AIController(ILogger<AIController> logger, IPublishedDocumentsService publishedDocumentsService, IEmbeddingGeneratorService embeddingGeneratorService, IVectorService documentService, IAIService aiService, IQuestionService queryService)
     {
         _logger = logger;
         _publishedDocumentsService = publishedDocumentsService;
         _embeddingGeneratorService = embeddingGeneratorService;
         _documentService = documentService;
+        _aiService = aiService;
+        _queryService = queryService;
     }
 
     [HttpPost]
@@ -34,5 +41,24 @@ public class AIController : ControllerBase
         }
 
         return Created();
+    }
+
+    
+    // TODO rename
+    [HttpPost]
+    public async Task<ActionResult> Query([FromBody] Query query)
+    {
+        // if (string.IsNullOrWhiteSpace(query.Question))
+        // {
+        //     // TODO - throw!
+        // }
+        
+        // var questionEmbedding = await _aiService.GetQuestionEmbedding(query.Question);
+        
+        
+        var response = await _aiService.GenerateAnswerAsync(query.Question);
+        await _queryService.InsertQuestionAsync(query.Question, response);
+        
+        return Ok(response); // TODO change
     }
 }

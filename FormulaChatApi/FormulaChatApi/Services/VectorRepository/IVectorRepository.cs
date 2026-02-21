@@ -2,7 +2,7 @@
 using MongoDB.Bson;
 using MongoDB.Driver;
 
-namespace FormulaChatApi.Services.Interfaces;
+namespace FormulaChatApi.Services.VectorRepository;
 
 public interface IVectorRepository
 {
