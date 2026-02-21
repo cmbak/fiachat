@@ -2,6 +2,7 @@
 using FluentAssertions;
 using FormulaChatApi.Services;
 using FormulaChatApi.Services.Interfaces;
+using FormulaChatApi.Services.VectorService;
 using NSubstitute;
 
 namespace FormulaChatApi.Tests;

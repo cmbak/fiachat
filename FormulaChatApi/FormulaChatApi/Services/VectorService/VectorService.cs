@@ -1,9 +1,9 @@
 ﻿using FormulaChatApi.Models;
-using FormulaChatApi.Services.Interfaces;
+using FormulaChatApi.Services.VectorRepository;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
-namespace FormulaChatApi.Services;
+namespace FormulaChatApi.Services.VectorService;
 
 public class VectorService : IVectorService
 {

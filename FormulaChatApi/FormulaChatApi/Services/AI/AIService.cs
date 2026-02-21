@@ -1,5 +1,6 @@
 ﻿using FormulaChatApi.Clients;
 using FormulaChatApi.Services.Interfaces;
+using FormulaChatApi.Services.VectorService;
 using MongoDB.Bson;
 
 namespace FormulaChatApi.Services;

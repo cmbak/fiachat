@@ -1,3 +1,6 @@
+using FormulaChatApi.Services.QuestionService;
+using FormulaChatApi.Services.VectorService;
+
 namespace FormulaChatApi.Controllers;
 
 using Models;
@@ -13,14 +16,16 @@ public class AIController : ControllerBase
     private readonly IEmbeddingGeneratorService _embeddingGeneratorService;
     private readonly IVectorService _documentService;
     private readonly IAIService _aiService;
+    private readonly IQuestionService _queryService;
 
-    public AIController(ILogger<AIController> logger, IPublishedDocumentsService publishedDocumentsService, IEmbeddingGeneratorService embeddingGeneratorService, IVectorService documentService, IAIService aiService)
+    public AIController(ILogger<AIController> logger, IPublishedDocumentsService publishedDocumentsService, IEmbeddingGeneratorService embeddingGeneratorService, IVectorService documentService, IAIService aiService, IQuestionService queryService)
     {
         _logger = logger;
         _publishedDocumentsService = publishedDocumentsService;
         _embeddingGeneratorService = embeddingGeneratorService;
         _documentService = documentService;
         _aiService = aiService;
+        _queryService = queryService;
     }
 
     [HttpPost]
@@ -52,6 +57,7 @@ public class AIController : ControllerBase
         
         
         var response = await _aiService.GenerateAnswerAsync(query.Question);
+        await _queryService.InsertQuestionAsync(query.Question, response);
         
         return Ok(response); // TODO change
     }
