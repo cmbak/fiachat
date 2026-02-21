@@ -1,7 +1,7 @@
 namespace FormulaChatApi.Controllers;
 
-using FormulaChatApi.Models;
-using FormulaChatApi.Services.Interfaces;
+using Models;
+using Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
