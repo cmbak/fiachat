@@ -12,13 +12,15 @@ public class AIController : ControllerBase
     private readonly IPublishedDocumentsService _publishedDocumentsService;
     private readonly IEmbeddingGeneratorService _embeddingGeneratorService;
     private readonly IVectorService _documentService;
+    private readonly IAIService _aiService;
 
-    public AIController(ILogger<AIController> logger, IPublishedDocumentsService publishedDocumentsService, IEmbeddingGeneratorService embeddingGeneratorService, IVectorService documentService)
+    public AIController(ILogger<AIController> logger, IPublishedDocumentsService publishedDocumentsService, IEmbeddingGeneratorService embeddingGeneratorService, IVectorService documentService, IAIService aiService)
     {
         _logger = logger;
         _publishedDocumentsService = publishedDocumentsService;
         _embeddingGeneratorService = embeddingGeneratorService;
         _documentService = documentService;
+        _aiService = aiService;
     }
 
     [HttpPost]
@@ -34,5 +36,23 @@ public class AIController : ControllerBase
         }
 
         return Created();
+    }
+
+    
+    // TODO rename
+    [HttpPost]
+    public async Task<ActionResult> Query([FromBody] Query query)
+    {
+        // if (string.IsNullOrWhiteSpace(query.Question))
+        // {
+        //     // TODO - throw!
+        // }
+        
+        // var questionEmbedding = await _aiService.GetQuestionEmbedding(query.Question);
+        
+        
+        var response = await _aiService.GenerateAnswerAsync(query.Question);
+        
+        return Ok(response); // TODO change
     }
 }
