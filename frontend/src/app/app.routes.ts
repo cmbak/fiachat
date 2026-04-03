@@ -1,11 +1,11 @@
 import { Routes } from '@angular/router';
-import { LoginPageComponent } from './login-page/login-page.component';
-import { SignupPageComponent } from './signup-page/signup-page.component';
+import { LoginComponent } from './login/login.component';
+import { SignupPageComponent } from './signup/signup.component';
 
 export const routes: Routes = [
   {
     path: 'login',
-    component: LoginPageComponent,
+    component: LoginComponent,
   },
   {
     path: 'signup',
