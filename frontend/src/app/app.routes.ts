@@ -1,14 +1,16 @@
 import { Routes } from '@angular/router';
-import { LoginComponent } from './login/login.component';
-import { SignupPageComponent } from './signup/signup.component';
+import { AuthComponent } from './auth/auth.component';
+import { AuthMode } from '../types/AuthMode';
 
 export const routes: Routes = [
   {
     path: 'login',
-    component: LoginComponent,
+    component: AuthComponent,
+    data: { mode: AuthMode.Login },
   },
   {
     path: 'signup',
-    component: SignupPageComponent,
+    component: AuthComponent,
+    data: { mode: AuthMode.Signup },
   },
 ];
