@@ -18,8 +18,10 @@
     "@angular/platform-browser": "^20.3.17",
     "@angular/platform-browser-dynamic": "^20.3.17",
     "@angular/router": "^20.3.17",
+    "@tailwindcss/postcss": "^4.2.2",
+    "postcss": "^8.5.8",
     "rxjs": "~7.8.0",
-    "tailwindcss": "^4.2.0",
+    "tailwindcss": "^4.2.2",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.0"
   },

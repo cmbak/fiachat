@@ -3,12 +3,12 @@ import { AuthService } from '../services/auth.service';
 import { AuthMode } from '../../types/AuthMode';
 
 @Component({
-  selector: 'app-auth',
+  selector: 'app-auth-btn',
   imports: [],
-  templateUrl: './auth.component.html',
-  styleUrl: './auth.component.css',
+  templateUrl: './auth-button.component.html',
+  styleUrl: './auth-button.component.css',
 })
-export class AuthComponent {
+export class AuthButtonComponent {
   auth = inject(AuthService);
 
   @Input({ required: true }) mode!: AuthMode;
