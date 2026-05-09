@@ -1,0 +1,28 @@
+<div class="chat-container">
+  <div class="chat-header">
+    <h2>FIA Stewarding Chat</h2>
+  </div>
+
+  <div class="chat-messages">
+    <div *ngFor="let message of messages" [ngClass]="'message message-' + message.sender">
+      <div class="message-bubble">{{ message.text }}</div>
+    </div>
+  </div>
+
+  <div class="chat-footer">
+    <input
+      type="text"
+      [(ngModel)]="inputText"
+      placeholder="Ask about a stewarding decision..."
+      class="message-input"
+      disabled
+    />
+    <button
+      (click)="sendMessage()"
+      class="send-button"
+      disabled
+    >
+      Send
+    </button>
+  </div>
+</div>
