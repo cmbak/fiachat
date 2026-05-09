@@ -3,7 +3,7 @@
     <h2>Hamilton and Alonso's 2016 T3 incident</h2>
   </div>
 
-  <div class="flex flex-col gap-2 p-4">
+  <div class="flex flex-1 flex-col gap-2 p-4">
     <div *ngFor="let message of messages" [ngClass]="'flex message-' + message.sender">
       <div class="max-w-md bg-red-400 p-3 rounded-xl">{{ message.text }}</div>
     </div>
