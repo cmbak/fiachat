@@ -1,6 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '../services/auth.service';
+import { ModalComponent } from '../modal/modal.component';
+import { AuthButtonComponent } from '../auth-button/auth-button.component';
+import { AuthMode } from '../../types/AuthMode';
 
 interface ChatMessage {
   sender: 'user' | 'ai';
@@ -10,11 +14,14 @@ interface ChatMessage {
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ModalComponent, AuthButtonComponent],
   templateUrl: './chat.component.html',
   styleUrls: ['./chat.component.css'],
 })
 export class ChatComponent {
+  authService = inject(AuthService);
+  AuthMode = AuthMode;
+
   messages: ChatMessage[] = [
     {
       sender: 'user',

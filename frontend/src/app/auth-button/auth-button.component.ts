@@ -1,4 +1,4 @@
-import { Component, inject, Input, signal } from '@angular/core';
+import { Component, inject, Input, output, signal } from '@angular/core';
 import { AuthService } from '../services/auth.service';
 import { AuthMode } from '../../types/AuthMode';
 
@@ -9,12 +9,14 @@ import { AuthMode } from '../../types/AuthMode';
   styleUrl: './auth-button.component.css',
 })
 export class AuthButtonComponent {
-  auth = inject(AuthService);
-
   @Input({ required: true }) mode!: AuthMode;
 
-  buttonText =
-    this.mode === AuthMode.Login ? 'Log in with Google' : 'Signup with Google';
+  auth = inject(AuthService);
+  onAuthentication = output();
+
+  get buttonText() {
+    return this.mode === AuthMode.Login ? 'Log in with Google' : 'Signup with Google';
+  }
 
   async handleClick() {
     try {
@@ -23,6 +25,7 @@ export class AuthButtonComponent {
       } else {
         await this.auth.signup();
       }
+      this.onAuthentication.emit();
     } catch (error: any) {
       console.log(error);
     }

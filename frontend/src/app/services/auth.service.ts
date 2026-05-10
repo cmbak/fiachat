@@ -6,13 +6,16 @@ import { Auth, GoogleAuthProvider, signInWithPopup } from '@angular/fire/auth';
 })
 export class AuthService {
   private auth = inject(Auth);
+  public isAuthenticated: boolean = false;
 
   async login() {
     this.auth.useDeviceLanguage();
 
     const provider = new GoogleAuthProvider();
     // redirect method preferred on mobile
-    return await signInWithPopup(this.auth, provider);
+    await signInWithPopup(this.auth, provider);
+    this.isAuthenticated = true;
+    return;
   }
 
   async signup() {
@@ -20,10 +23,13 @@ export class AuthService {
 
     const provider = new GoogleAuthProvider();
     // redirect method preferred on mobile
-    return await signInWithPopup(this.auth, provider);
+    await signInWithPopup(this.auth, provider);
+    this.isAuthenticated = true;
+    return;
   }
 
   async logout() {
-    return await this.auth.signOut();
+    await this.auth.signOut();
+    this.isAuthenticated = false;
   }
 }
