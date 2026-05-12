@@ -1,21 +1,27 @@
 import { inject, Injectable } from '@angular/core';
-import { Auth, GoogleAuthProvider, signInWithPopup } from '@angular/fire/auth';
+import { Auth } from '@angular/fire/auth';
+import { GoogleAuthProvider, signInWithPopup, onAuthStateChanged, User } from 'firebase/auth';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
   private auth = inject(Auth);
-  public isAuthenticated: boolean = false;
+  public user$ = new BehaviorSubject<User | null>(null);
+
+  constructor() {
+    onAuthStateChanged(this.auth, (user) => {
+      this.user$.next(user);
+    });
+  }
 
   async login() {
     this.auth.useDeviceLanguage();
 
     const provider = new GoogleAuthProvider();
     // redirect method preferred on mobile
-    await signInWithPopup(this.auth, provider);
-    this.isAuthenticated = true;
-    return;
+    return await signInWithPopup(this.auth, provider);
   }
 
   async signup() {
@@ -23,13 +29,10 @@ export class AuthService {
 
     const provider = new GoogleAuthProvider();
     // redirect method preferred on mobile
-    await signInWithPopup(this.auth, provider);
-    this.isAuthenticated = true;
-    return;
+    return await signInWithPopup(this.auth, provider);
   }
 
   async logout() {
     await this.auth.signOut();
-    this.isAuthenticated = false;
   }
 }

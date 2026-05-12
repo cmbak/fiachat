@@ -1,10 +1,5 @@
 <div class="flex flex-col h-screen">
-  @if (!authService.isAuthenticated) {
-  <app-modal buttonId="auth-modal" [showOnViewInit]="true">
-    <p>Login or signup to continue</p>
-    <app-auth-btn [mode]="AuthMode.Login"></app-auth-btn>
-    <app-auth-btn [mode]="AuthMode.Signup"></app-auth-btn>
-  </app-modal>
+  @if (authService.user$ | async; as user) {
   <div class="text-center text-2xl bg-red-400 py-4">
     <h2>Hamilton and Alonso's 2016 T3 incident</h2>
   </div>
@@ -17,12 +12,17 @@
 
   <div class="flex py-3 px-3 gap-2">
     <input type="text" [(ngModel)]="inputText" placeholder="Ask about a stewarding decision..."
-      class="flex-1 rounded border border-gray-300 px-3 text-gray-600" disabled />
-    <button (click)="sendMessage()" class="bg-red-400 rounded px-6 py-3" disabled>
+      class="flex-1 rounded border border-gray-300 px-3 text-gray-600" />
+    <button (click)="sendMessage()" class="bg-red-400 rounded px-6 py-3">
       Send
     </button>
   </div>
   } @else {
+  <app-modal buttonId="auth-modal" [showOnViewInit]="true">
+    <p>Login or signup to continue</p>
+    <app-auth-btn [mode]="AuthMode.Login"></app-auth-btn>
+    <app-auth-btn [mode]="AuthMode.Signup"></app-auth-btn>
+  </app-modal>
 
   <div class="text-center text-2xl bg-red-400 py-4">
     <h2>Hamilton and Alonso's 2016 T3 incident</h2>
