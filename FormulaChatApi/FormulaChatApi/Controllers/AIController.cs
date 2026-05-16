@@ -1,3 +1,4 @@
+using FormulaChatApi.Services.AI;
 using FormulaChatApi.Services.QuestionService;
 using FormulaChatApi.Services.VectorService;
 

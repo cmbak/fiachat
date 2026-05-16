@@ -1,6 +1,7 @@
 using FormulaChatApi.Clients;
 using FormulaChatApi.Models;
 using FormulaChatApi.Services;
+using FormulaChatApi.Services.AI;
 using FormulaChatApi.Services.Interfaces;
 using FormulaChatApi.Services.QuestionRepository;
 using FormulaChatApi.Services.QuestionService;
@@ -19,7 +20,8 @@ builder.Services.AddSingleton<IAIService, AIService>();
 builder.Services.AddSingleton<IVectorRepository, VectorRepository>();
 builder.Services.AddSingleton<IVectorService, VectorService>();
 builder.Services.AddSingleton<IEmbeddingGeneratorService, EmbeddingGeneratorService>();
-builder.Services.AddSingleton<IGeminiClient, GeminiClient>();
+builder.Services.AddSingleton<IGeminiClient>(provider => 
+    new GeminiClient(provider.GetRequiredService<IHttpClientFactory>(), provider.GetRequiredService<ILogger<GeminiClient>>()));
 builder.Services.AddSingleton<IUrlValidationService, UrlValidationService>();
 builder.Services.AddSingleton<IQuestionRepository, QuestionRepository>();
 builder.Services.AddSingleton<IQuestionService, QuestionService>();

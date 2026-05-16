@@ -1,4 +1,4 @@
-﻿namespace FormulaChatApi.Services.Interfaces;
+﻿namespace FormulaChatApi.Services.AI;
 
 public interface IAIService
 {

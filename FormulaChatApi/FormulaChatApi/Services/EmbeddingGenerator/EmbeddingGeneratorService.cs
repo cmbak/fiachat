@@ -1,4 +1,5 @@
-﻿using FormulaChatApi.Services.Interfaces;
+﻿using FormulaChatApi.Services.AI;
+using FormulaChatApi.Services.Interfaces;
 
 namespace FormulaChatApi.Services;
 

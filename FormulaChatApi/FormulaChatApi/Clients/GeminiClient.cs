@@ -1,25 +1,27 @@
 ﻿using FormulaChatApi.Models;
 using FormulaChatApi.Models.EmbeddingRequest;
 using Google.GenAI;
+using System.Text.Json;
 
 namespace FormulaChatApi.Clients;
 
 public class GeminiClient : IGeminiClient
 {
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly ILogger<GeminiClient> _logger;
     private const int OutputDimensionality = 768;
     private const string EmbeddingModel = "gemini-embedding-2";
 
-    public GeminiClient(IHttpClientFactory httpClientFactory)
+    public GeminiClient(IHttpClientFactory httpClientFactory, ILogger<GeminiClient> logger)
     {
         _httpClientFactory = httpClientFactory;
+        _logger = logger;
     }
 
     public async Task<List<Embedding>?> GetEmbeddingResponseAsync(List<string> textChunks)
     {
         using var client = _httpClientFactory.CreateClient("EmbeddingClient");
-        
-        const string uri = $"{EmbeddingModel}:batchEmbedContents";
+        var uri = $"./{EmbeddingModel}:batchEmbedContents";
         
         var requests = textChunks.Select(chunk => 
             new BatchEmbeddingRequest 
@@ -34,7 +36,11 @@ public class GeminiClient : IGeminiClient
             })
             .ToList();
 
-        var response = await client.PostAsJsonAsync(uri, new { Requests = requests});
+        var requestPayload = new { Requests = requests };
+        var requestJson = JsonSerializer.Serialize(requestPayload, new JsonSerializerOptions { WriteIndented = false });
+        _logger.LogInformation("Sending batch embedding request to {Uri}: {RequestJson}", uri, requestJson);
+
+        var response = await client.PostAsJsonAsync(uri, requestPayload);
 
         if (!response.IsSuccessStatusCode)
         {
@@ -49,20 +55,24 @@ public class GeminiClient : IGeminiClient
     public async Task<float[]> GenerateQuestionEmbeddingAsync(string question)
     {
         using var client = _httpClientFactory.CreateClient("EmbeddingClient");
-        const string uri = $"{EmbeddingModel}:embedContent";
+        var uri = $"./{EmbeddingModel}:embedContent";
+        var prompt = $"task: question answering | query: {question}";
 
         var request = new BatchEmbeddingRequest
             {
                 Model = $"models/{EmbeddingModel}", // config
-                TaskType = TaskTypes.QuestionAnswering,
+                // TaskType = TaskTypes.QuestionAnswering,
                 Content = new Content
                 {
-                    Parts = [new Part { Text = question }],
+                    Parts = [new Part { Text = prompt }],
                 },
                 OutputDimensionality = OutputDimensionality,
             };
+        
+        var requestJson = JsonSerializer.Serialize(request, new JsonSerializerOptions { WriteIndented = false });
+        _logger.LogInformation("Sending question embedding request to {Uri}: {RequestJson}", uri, requestJson);
 
-        var response = await client.PostAsJsonAsync(uri, new { Request = request });
+        var response = await client.PostAsJsonAsync(uri, request);
 
         if (!response.IsSuccessStatusCode)
         {
@@ -85,6 +95,10 @@ public class GeminiClient : IGeminiClient
                       Question: {question}
                       """;
         
+        var requestPayload = new { Model = "gemini-3-flash", Contents = prompt };
+        var requestJson = JsonSerializer.Serialize(requestPayload, new JsonSerializerOptions { WriteIndented = false });
+        _logger.LogInformation("Sending answer generation request to Gemini API: {RequestJson}", requestJson);
+
         var response = await client.Models.GenerateContentAsync(
             model: "gemini-3-flash", contents: prompt
         );

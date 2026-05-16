@@ -3,7 +3,7 @@ using FormulaChatApi.Services.Interfaces;
 using FormulaChatApi.Services.VectorService;
 using MongoDB.Bson;
 
-namespace FormulaChatApi.Services;
+namespace FormulaChatApi.Services.AI;
 
 public class AIService : IAIService
 {
