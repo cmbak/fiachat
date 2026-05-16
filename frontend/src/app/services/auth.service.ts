@@ -8,7 +8,7 @@ import { BehaviorSubject } from 'rxjs';
 })
 export class AuthService {
   private auth = inject(Auth);
-  public user$ = new BehaviorSubject<User | null>(null);
+  public user$ = new BehaviorSubject<User | null | undefined>(undefined);
 
   constructor() {
     onAuthStateChanged(this.auth, (user) => {
