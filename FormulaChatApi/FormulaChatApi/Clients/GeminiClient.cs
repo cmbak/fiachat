@@ -8,7 +8,7 @@ public class GeminiClient : IGeminiClient
 {
     private readonly IHttpClientFactory _httpClientFactory;
     private const int OutputDimensionality = 768;
-    private const string EmbeddingModel = "gemini-embedding-001";
+    private const string EmbeddingModel = "gemini-embedding-2";
 
     public GeminiClient(IHttpClientFactory httpClientFactory)
     {

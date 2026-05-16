@@ -31,7 +31,6 @@ builder.Services.AddHttpClient("EmbeddingClient", httpClient =>
         new Uri("https://generativelanguage.googleapis.com/v1beta/models/");
 
     httpClient.DefaultRequestHeaders.Add("x-goog-api-key", builder.Configuration["Gemini:ApiKey"]);
-    httpClient.DefaultRequestHeaders.Add("Content-Type", "application/json");
 });
 
 builder.Services.AddHostedService<VectorDbInitialiserService>();
