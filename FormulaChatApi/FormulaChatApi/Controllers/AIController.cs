@@ -29,6 +29,7 @@ public class AIController : ControllerBase
     }
 
     [HttpPost]
+    [Route("create")]
     // TODO check action return type
     public async Task<ActionResult> Create([FromBody] IList<PublishedDocument> publishedDocuments)
     {
@@ -45,20 +46,24 @@ public class AIController : ControllerBase
 
     
     // TODO rename
+    /// <summary>
+    /// Adds a query
+    /// </summary>
+    /// <param name="query"></param>
+    /// <returns></returns>
     [HttpPost]
+    [Route("query")]
     public async Task<ActionResult> Query([FromBody] Query query)
     {
-        // if (string.IsNullOrWhiteSpace(query.Question))
-        // {
-        //     // TODO - throw!
-        // }
-        
-        // var questionEmbedding = await _aiService.GetQuestionEmbedding(query.Question);
-        
+        _logger.LogInformation("Query received: {Question}", query.Question);
         
         var response = await _aiService.GenerateAnswerAsync(query.Question);
-        await _queryService.InsertQuestionAsync(query.Question, response);
+        _logger.LogInformation("Answer generated: {Answer}", response);
         
-        return Ok(response); // TODO change
+        await _queryService.InsertQuestionAsync(query.Question, response);
+        _logger.LogInformation("Question-answer pair saved to history");
+        
+        _logger.LogInformation("Query processing completed successfully");
+        return Ok(response);
     }
 }
