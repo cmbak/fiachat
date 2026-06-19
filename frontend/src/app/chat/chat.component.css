@@ -1,0 +1,17 @@
+.message-user {
+  justify-content: flex-end;
+}
+
+.message-ai {
+  justify-content: flex-start;
+}
+
+.message-user .message-bubble {
+  background-color: #1976d2;
+  color: white;
+}
+
+.message-ai .message-bubble {
+  background-color: #f0f0f0;
+  color: #333;
+}

@@ -3,6 +3,7 @@ using FluentAssertions;
 using FormulaChatApi.Models;
 using FormulaChatApi.Services.QuestionRepository;
 using FormulaChatApi.Services.QuestionService;
+using Microsoft.Extensions.Logging;
 using NSubstitute;
 
 namespace FormulaChatApi.Tests;
@@ -11,11 +12,13 @@ public class QuestionServiceTests
 {
     private readonly IQuestionService _questionService;
     private readonly IQuestionRepository _questionRepository;
+    private readonly ILogger<QuestionService> _logger;
 
     public QuestionServiceTests()
     {
         _questionRepository = Substitute.For<IQuestionRepository>();
-        _questionService = new QuestionService(_questionRepository);
+        _logger = Substitute.For<ILogger<QuestionService>>();
+        _questionService = new QuestionService(_questionRepository, _logger);
     }
 
     [Fact]
