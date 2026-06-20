@@ -111,3 +111,10 @@ Standalone Angular components. Auth state is managed by `AuthService` (Firebase 
 ### Test stack
 
 Backend tests use xUnit + NSubstitute + AutoFixture + FluentAssertions. Frontend uses vitest. Tests are in `FormulaChatApi/FormulaChatApi.Tests/`.
+Python tests use unittest
+
+All tests should follow the Arrange-Act-Assert pattern unless it is not appropriate
+
+### Code Style
+
+All python methods should have a docstring to briefly explain what the method does, it should not specify if a method could raise an exception
