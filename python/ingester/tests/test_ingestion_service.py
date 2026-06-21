@@ -48,7 +48,6 @@ async def test_poll_and_process_finds_eligible_jobs(
     assert "$lte" in call_args["retry_after"]
 
 
-@pytest.mark.asyncio
 async def test_poll_and_process_skips_backoff_window(
     ingestion_service, mock_job_repo, mocker
 ):
@@ -65,7 +64,6 @@ async def test_poll_and_process_skips_backoff_window(
     mock_job_repo.find.assert_called_once()
 
 
-@pytest.mark.asyncio
 async def test_poll_and_process_marks_job_processing(
     ingestion_service, mock_job_repo, mock_pdf_repo, mocker
 ):
@@ -90,7 +88,6 @@ async def test_poll_and_process_marks_job_processing(
     assert first_call[0][1]["status"] == JobStatus.PROCESSING
 
 
-@pytest.mark.asyncio
 async def test_poll_and_process_retrieves_linked_pdf_info(
     ingestion_service, mock_job_repo, mock_pdf_repo, mocker
 ):
@@ -114,7 +111,6 @@ async def test_poll_and_process_retrieves_linked_pdf_info(
     mock_pdf_repo.get.assert_called_once_with("pdf123")
 
 
-@pytest.mark.asyncio
 async def test_poll_and_process_handles_missing_pdf_info(
     ingestion_service, mock_job_repo, mock_pdf_repo, mocker
 ):
@@ -136,7 +132,6 @@ async def test_poll_and_process_handles_missing_pdf_info(
     assert status_in_last_update == JobStatus.PENDING  # First retry
 
 
-@pytest.mark.asyncio
 async def test_poll_and_process_marks_job_completed_on_success(
     ingestion_service, mock_job_repo, mock_pdf_repo, mocker
 ):
@@ -165,7 +160,6 @@ async def test_poll_and_process_marks_job_completed_on_success(
     assert pdf_update_calls[0][0][1]["status"] == PdfInfoStatus.INDEXED
 
 
-@pytest.mark.asyncio
 @pytest.mark.parametrize(
     "current_attempts,expected_delay",
     [
@@ -198,7 +192,6 @@ async def test_handle_failure_retry_backoff(
     )
 
 
-@pytest.mark.asyncio
 async def test_handle_failure_max_attempts(ingestion_service, mock_job_repo, mocker):
     """Test _handle_failure() with attempts=2 marks job as FAILED."""
     # Arrange
@@ -214,7 +207,6 @@ async def test_handle_failure_max_attempts(ingestion_service, mock_job_repo, moc
     assert call_args["status"] == JobStatus.FAILED
 
 
-@pytest.mark.asyncio
 async def test_job_isolation_one_failure_does_not_stop_others(
     ingestion_service, mock_job_repo, mock_pdf_repo, mocker
 ):

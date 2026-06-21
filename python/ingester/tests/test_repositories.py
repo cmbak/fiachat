@@ -13,7 +13,6 @@ from .utils import make_job, make_pdf_info
 # BaseRepository tests
 
 
-@pytest.mark.asyncio
 async def test_base_repository_get_with_valid_id(mocker):
     """Test BaseRepository.get() with valid ID returns document."""
     # Arrange
@@ -32,7 +31,6 @@ async def test_base_repository_get_with_valid_id(mocker):
     repo.model.get.assert_called_once_with("job123")
 
 
-@pytest.mark.asyncio
 async def test_base_repository_get_with_invalid_id(mocker):
     """Test BaseRepository.get() with invalid ID returns None."""
     # Arrange
@@ -48,7 +46,6 @@ async def test_base_repository_get_with_invalid_id(mocker):
     assert result is None
 
 
-@pytest.mark.asyncio
 async def test_base_repository_find_with_filters(mocker):
     """Test BaseRepository.find() with filters returns list of matching documents."""
     # Arrange
@@ -70,7 +67,6 @@ async def test_base_repository_find_with_filters(mocker):
     repo.model.find.assert_called_once()
 
 
-@pytest.mark.asyncio
 async def test_base_repository_find_with_no_matches(mocker):
     """Test BaseRepository.find() with no matches returns empty list."""
     # Arrange
@@ -89,7 +85,6 @@ async def test_base_repository_find_with_no_matches(mocker):
     assert result == []
 
 
-@pytest.mark.asyncio
 async def test_base_repository_update(mocker):
     """Test BaseRepository.update() modifies and persists document fields."""
     # Arrange
@@ -112,7 +107,6 @@ async def test_base_repository_update(mocker):
     job.save.assert_called_once()
 
 
-@pytest.mark.asyncio
 async def test_base_repository_update_with_invalid_id(mocker):
     """Test BaseRepository.update() with invalid ID raises error."""
     # Arrange
@@ -126,19 +120,15 @@ async def test_base_repository_update_with_invalid_id(mocker):
         await repo.update("nonexistent", {"status": JobStatus.COMPLETED})
 
 
-@pytest.mark.asyncio
 async def test_base_repository_create(mocker):
     """Test BaseRepository.create() persists new document and returns it."""
     # Arrange
     mock_db = mocker.MagicMock()
     repo = BaseRepository[Job](mock_db)
 
-    def job_constructor(**kwargs):
-        job = Job(**kwargs)
-        job.save = mocker.AsyncMock()
-        return job
-
-    repo.model = job_constructor
+    job = make_job(mocker, "doc1", attempts=0)
+    job.save = mocker.AsyncMock()
+    repo.model = mocker.MagicMock(return_value=job)
 
     # Act
     result = await repo.create(
@@ -159,7 +149,6 @@ async def test_base_repository_create(mocker):
 # JobRepository tests
 
 
-@pytest.mark.asyncio
 async def test_job_repository_get(mocker):
     """Test JobRepository.get() returns Job document."""
     # Arrange
@@ -178,7 +167,6 @@ async def test_job_repository_get(mocker):
     assert result == job
 
 
-@pytest.mark.asyncio
 async def test_job_repository_find_pending(mocker):
     """Test JobRepository.find() with status filter returns pending jobs."""
     # Arrange
@@ -200,7 +188,6 @@ async def test_job_repository_find_pending(mocker):
     assert len(result) == 2
 
 
-@pytest.mark.asyncio
 async def test_job_repository_update_status(mocker):
     """Test JobRepository.update() changes job status."""
     # Arrange
@@ -223,7 +210,6 @@ async def test_job_repository_update_status(mocker):
 # PdfInfoRepository tests
 
 
-@pytest.mark.asyncio
 async def test_pdf_info_repository_get(mocker):
     """Test PdfInfoRepository.get() returns PdfInfo document."""
     # Arrange
@@ -241,7 +227,6 @@ async def test_pdf_info_repository_get(mocker):
     assert result == pdf
 
 
-@pytest.mark.asyncio
 async def test_pdf_info_repository_find_indexed(mocker):
     """Test PdfInfoRepository.find() with status filter returns indexed documents."""
     # Arrange

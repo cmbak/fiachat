@@ -4,7 +4,14 @@ from ingester import Ingester
 from services.ingestion_service import IngestionService
 from models.job_status import JobStatus
 from models.pdf_info_status import PdfInfoStatus
-from .utils import make_job, make_pdf_info, set_job_repo_find, set_job_repo_update, set_pdf_repo_get, set_pdf_repo_update
+from .utils import (
+    make_job,
+    make_pdf_info,
+    set_job_repo_find,
+    set_job_repo_update,
+    set_pdf_repo_get,
+    set_pdf_repo_update,
+)
 
 
 @pytest.fixture
@@ -29,12 +36,16 @@ def ingestion_service(mock_job_repo, mock_pdf_repo):
     return IngestionService(mock_job_repo, mock_pdf_repo)
 
 
-@pytest.mark.asyncio
-@pytest.mark.parametrize("current_attempts,expected_retry_seconds", [
-    (0, 2),
-    (1, 4),
-])
-async def test_retry_backoff_calculation(ingestion_service, mock_job_repo, current_attempts, expected_retry_seconds, mocker):
+@pytest.mark.parametrize(
+    "current_attempts,expected_retry_seconds",
+    [
+        (0, 2),
+        (1, 4),
+    ],
+)
+async def test_retry_backoff_calculation(
+    ingestion_service, mock_job_repo, current_attempts, expected_retry_seconds, mocker
+):
     """Each job failure increases retry delay exponentially."""
     # Arrange
     job = make_job(mocker, "doc1", attempts=current_attempts)
@@ -50,10 +61,13 @@ async def test_retry_backoff_calculation(ingestion_service, mock_job_repo, curre
     assert call_args["attempts"] == current_attempts + 1
     assert call_args["status"] == JobStatus.PENDING
     retry_after = call_args["retry_after"]
-    assert before + timedelta(seconds=expected_retry_seconds) <= retry_after <= after + timedelta(seconds=expected_retry_seconds)
+    assert (
+        before + timedelta(seconds=expected_retry_seconds)
+        <= retry_after
+        <= after + timedelta(seconds=expected_retry_seconds)
+    )
 
 
-@pytest.mark.asyncio
 async def test_max_attempts_marks_job_failed(ingestion_service, mock_job_repo, mocker):
     """After 3 failed attempts, job is marked as failed."""
     # Arrange
@@ -69,8 +83,9 @@ async def test_max_attempts_marks_job_failed(ingestion_service, mock_job_repo, m
     assert call_args["status"] == JobStatus.FAILED
 
 
-@pytest.mark.asyncio
-async def test_one_failing_job_does_not_stop_batch(ingestion_service, mock_job_repo, mock_pdf_repo, mocker):
+async def test_one_failing_job_does_not_stop_batch(
+    ingestion_service, mock_job_repo, mock_pdf_repo, mocker
+):
     """When one job fails, other jobs in the batch continue processing."""
     # Arrange
     job1, job2 = make_job(mocker, "doc1"), make_job(mocker, "doc2")
@@ -99,8 +114,9 @@ async def test_one_failing_job_does_not_stop_batch(ingestion_service, mock_job_r
     assert ingest_count[0] == 2
 
 
-@pytest.mark.asyncio
-async def test_successful_ingest_marks_job_and_document_completed(ingestion_service, mock_job_repo, mock_pdf_repo, mocker):
+async def test_successful_ingest_marks_job_and_document_completed(
+    ingestion_service, mock_job_repo, mock_pdf_repo, mocker
+):
     """After successful processing, job and document status are updated."""
     # Arrange
     job = make_job(mocker, "doc1")
@@ -125,8 +141,9 @@ async def test_successful_ingest_marks_job_and_document_completed(ingestion_serv
     assert any(update.get("status") == PdfInfoStatus.INDEXED for update in pdf_updates)
 
 
-@pytest.mark.asyncio
-async def test_backoff_window_prevents_early_retry(ingestion_service, mock_job_repo, mocker):
+async def test_backoff_window_prevents_early_retry(
+    ingestion_service, mock_job_repo, mocker
+):
     """Jobs waiting in backoff window are not processed until retry time passes."""
     # Arrange
     set_job_repo_find(mock_job_repo, mocker, [])
