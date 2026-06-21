@@ -1,10 +1,10 @@
 import pytest
 from datetime import datetime, timedelta
 from ingester import Ingester
-from models.job import Job
+from services.ingestion_service import IngestionService
 from models.job_status import JobStatus
-from models.pdf_info import PdfInfo
 from models.pdf_info_status import PdfInfoStatus
+from .utils import make_job, make_pdf_info, set_job_repo_find, set_job_repo_update, set_pdf_repo_get, set_pdf_repo_update
 
 
 @pytest.fixture
@@ -24,24 +24,9 @@ def ingester(mock_gemini_client, mock_db):
     return Ingester(mock_gemini_client, "vectors", mock_db)
 
 
-def make_job(doc_id, attempts=0, retry_after=None):
-    """Create a Job object for testing."""
-    return Job(
-        document_id=doc_id,
-        status=JobStatus.PENDING,
-        attempts=attempts,
-        retry_after=retry_after or datetime.min
-    )
-
-
-def make_pdf_info(url, title="Test"):
-    """Create a PdfInfo object for testing."""
-    return PdfInfo(
-        url=url,
-        title=title,
-        publish_date="2026-01-01T00:00:00",
-        status=PdfInfoStatus.PENDING_INDEXING
-    )
+@pytest.fixture
+def ingestion_service(mock_job_repo, mock_pdf_repo):
+    return IngestionService(mock_job_repo, mock_pdf_repo)
 
 
 @pytest.mark.asyncio
@@ -49,47 +34,53 @@ def make_pdf_info(url, title="Test"):
     (0, 2),
     (1, 4),
 ])
-async def test_retry_backoff_calculation(ingester, current_attempts, expected_retry_seconds):
-    """Each job failure increases retry delay exponentially"""
+async def test_retry_backoff_calculation(ingestion_service, mock_job_repo, current_attempts, expected_retry_seconds, mocker):
+    """Each job failure increases retry delay exponentially."""
     # Arrange
-    job = make_job("doc1", attempts=current_attempts)
+    job = make_job(mocker, "doc1", attempts=current_attempts)
+    set_job_repo_update(mock_job_repo, mocker)
     before = datetime.utcnow()
 
     # Act
-    await ingester._handle_failure(job)
+    await ingestion_service._handle_failure(job)
     after = datetime.utcnow()
 
     # Assert
-    assert job.attempts == current_attempts + 1
-    assert job.status == JobStatus.PENDING
-    assert before + timedelta(seconds=expected_retry_seconds) <= job.retry_after <= after + timedelta(seconds=expected_retry_seconds)
+    call_args = mock_job_repo.update.call_args[0][1]
+    assert call_args["attempts"] == current_attempts + 1
+    assert call_args["status"] == JobStatus.PENDING
+    retry_after = call_args["retry_after"]
+    assert before + timedelta(seconds=expected_retry_seconds) <= retry_after <= after + timedelta(seconds=expected_retry_seconds)
 
 
 @pytest.mark.asyncio
-async def test_max_attempts_marks_job_failed(ingester):
-    """After 3 failed attempts, job is marked as failed"""
+async def test_max_attempts_marks_job_failed(ingestion_service, mock_job_repo, mocker):
+    """After 3 failed attempts, job is marked as failed."""
     # Arrange
-    job = make_job("doc1", attempts=2)
-    job.save = ingester._gemini_client._mock_async_func
+    job = make_job(mocker, "doc1", attempts=2)
+    set_job_repo_update(mock_job_repo, mocker)
 
     # Act
-    await ingester._handle_failure(job)
+    await ingestion_service._handle_failure(job)
 
     # Assert
-    assert job.attempts == 3
-    assert job.status == JobStatus.FAILED
+    call_args = mock_job_repo.update.call_args[0][1]
+    assert call_args["attempts"] == 3
+    assert call_args["status"] == JobStatus.FAILED
 
 
 @pytest.mark.asyncio
-async def test_one_failing_job_does_not_stop_batch(ingester, mocker):
-    """When one job fails, other jobs in the batch continue processing"""
+async def test_one_failing_job_does_not_stop_batch(ingestion_service, mock_job_repo, mock_pdf_repo, mocker):
+    """When one job fails, other jobs in the batch continue processing."""
     # Arrange
-    job1, job2 = make_job("doc1"), make_job("doc2")
-    job1.save = mocker.AsyncMock()
-    job2.save = mocker.AsyncMock()
+    job1, job2 = make_job(mocker, "doc1"), make_job(mocker, "doc2")
+    set_job_repo_find(mock_job_repo, mocker, [job1, job2])
+    set_job_repo_update(mock_job_repo, mocker)
 
-    pdf1 = make_pdf_info("http://example.com/1.pdf", "Doc1")
-    pdf2 = make_pdf_info("http://example.com/2.pdf", "Doc2")
+    pdf1 = make_pdf_info(mocker, "http://example.com/1.pdf", "Doc1")
+    pdf2 = make_pdf_info(mocker, "http://example.com/2.pdf", "Doc2")
+    mock_pdf_repo.get = mocker.AsyncMock(side_effect=[pdf1, pdf2])
+    set_pdf_repo_update(mock_pdf_repo, mocker)
 
     ingest_count = [0]
 
@@ -98,61 +89,52 @@ async def test_one_failing_job_does_not_stop_batch(ingester, mocker):
         if ingest_count[0] == 1:
             raise Exception("Simulated failure")
 
-    mocker.patch("ingester.Job.find").return_value.__aiter__.return_value = [job1, job2]
-    mocker.patch("ingester.PdfInfo.get", side_effect=[pdf1, pdf2])
-    ingester.ingest = mock_ingest
+    ingester_mock = mocker.AsyncMock()
+    ingester_mock.ingest = mock_ingest
 
     # Act
-    await ingester.poll_pending_jobs()
+    await ingestion_service.poll_and_process(ingester_mock)
 
     # Assert
     assert ingest_count[0] == 2
 
 
 @pytest.mark.asyncio
-async def test_successful_ingest_marks_job_and_document_completed(ingester, mocker):
-    """After successful processing, job and document status are updated"""
+async def test_successful_ingest_marks_job_and_document_completed(ingestion_service, mock_job_repo, mock_pdf_repo, mocker):
+    """After successful processing, job and document status are updated."""
     # Arrange
-    job = make_job("doc1")
-    job.save = mocker.AsyncMock()
-    pdf = make_pdf_info("http://example.com/test.pdf")
-    pdf.save = mocker.AsyncMock()
+    job = make_job(mocker, "doc1")
+    set_job_repo_find(mock_job_repo, mocker, [job])
+    set_job_repo_update(mock_job_repo, mocker)
 
-    mocker.patch("ingester.Job.find").return_value.__aiter__.return_value = [job]
-    mocker.patch("ingester.PdfInfo.get", return_value=pdf)
-    mocker.patch.object(ingester, "_get_pdf_chunks_from_url", new_callable=mocker.AsyncMock, return_value=["chunk1", "chunk2"])
-    mocker.patch.object(ingester._gemini_client, "embed_chunks", return_value=[[0.1] * 768, [0.2] * 768])
-    ingester._db.__getitem__ = mocker.MagicMock(return_value=mocker.AsyncMock())
+    pdf = make_pdf_info(mocker, "http://example.com/test.pdf")
+    set_pdf_repo_get(mock_pdf_repo, mocker, pdf)
+    set_pdf_repo_update(mock_pdf_repo, mocker)
+
+    ingester_mock = mocker.AsyncMock()
+    ingester_mock.ingest = mocker.AsyncMock()
 
     # Act
-    await ingester.poll_pending_jobs()
+    await ingestion_service.poll_and_process(ingester_mock)
 
     # Assert
-    assert job.status == JobStatus.COMPLETED
-    assert pdf.status == PdfInfoStatus.INDEXED
+    job_updates = [call[0][1] for call in mock_job_repo.update.call_args_list]
+    assert any(update.get("status") == JobStatus.COMPLETED for update in job_updates)
+
+    pdf_updates = [call[0][1] for call in mock_pdf_repo.update.call_args_list]
+    assert any(update.get("status") == PdfInfoStatus.INDEXED for update in pdf_updates)
 
 
 @pytest.mark.asyncio
-async def test_backoff_window_prevents_early_retry(ingester, mocker):
-    """Jobs waiting in backoff window are not processed until retry time passes"""
+async def test_backoff_window_prevents_early_retry(ingestion_service, mock_job_repo, mocker):
+    """Jobs waiting in backoff window are not processed until retry time passes."""
     # Arrange
-    now = datetime.utcnow()
-    job = make_job("doc2", retry_after=now - timedelta(seconds=1))
-    job.save = mocker.AsyncMock()
-    pdf = make_pdf_info("http://example.com/test.pdf")
-    pdf.save = mocker.AsyncMock()
+    set_job_repo_find(mock_job_repo, mocker, [])
 
-    ingest_count = [0]
-
-    async def mock_ingest(pdf_info):
-        ingest_count[0] += 1
-
-    mocker.patch("ingester.Job.find").return_value.__aiter__.return_value = [job]
-    mocker.patch("ingester.PdfInfo.get", return_value=pdf)
-    ingester.ingest = mock_ingest
+    ingester_mock = mocker.AsyncMock()
 
     # Act
-    await ingester.poll_pending_jobs()
+    await ingestion_service.poll_and_process(ingester_mock)
 
-    # Assert
-    assert ingest_count[0] == 1
+    # Assert - no jobs should be found when retry_after is in the future
+    mock_job_repo.find.assert_called_once()

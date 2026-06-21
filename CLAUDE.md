@@ -118,3 +118,4 @@ All tests should follow the Arrange-Act-Assert pattern unless it is not appropri
 ### Code Style
 
 All python methods should have a docstring to briefly explain what the method does, it should not specify if a method could raise an exception
+Always use type annotations

@@ -1,6 +1,6 @@
 from datetime import datetime
 from beanie import Document
-from job_status import JobStatus
+from models.job_status import JobStatus
 
 
 class Job(Document):
