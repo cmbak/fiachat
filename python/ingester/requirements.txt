@@ -1,0 +1,10 @@
+google-genai
+beanie
+pymongo
+httpx
+pymupdf
+pymupdf4llm
+langchain-text-splitters
+pytest
+pytest-asyncio
+pytest-mock

@@ -1,8 +1,10 @@
+from datetime import datetime
 from beanie import Document
-from job_status import JobStatus
+from models.job_status import JobStatus
 
 
 class Job(Document):
   document_id: str
   status: JobStatus
   attempts: int
+  retry_after: datetime

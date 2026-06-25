@@ -1,45 +1,44 @@
+import asyncio
+from datetime import datetime
+from typing import NamedTuple
 from pymongo import AsyncMongoClient
 from beanie import init_beanie  # type: ignore
-from beanie.exceptions import DocumentNotFound
 from models.job import Job
-from models.job_status import JobStatus
 from models.pdf_info import PdfInfo
 import httpx
 import io
 import pymupdf
 import pymupdf4llm
 from langchain_text_splitters import MarkdownTextSplitter
+from config import Config
+from gemini_client import GeminiClient
+from repositories.job_repository import JobRepository
+from repositories.pdf_info_repository import PdfInfoRepository
+from services.ingestion_service import IngestionService
+from services.job_service import JobService
+from services.pdf_info_service import PdfInfoService
+
+
+class ScrapedPdfInfo(NamedTuple):
+    url: str
+    publish_date: str
 
 
 class Ingester:
-    # TODO failed jobs?
+    def __init__(self, gemini_client: GeminiClient, vector_collection_name: str, db):
+        self._gemini_client = gemini_client
+        self._vector_collection_name = vector_collection_name
+        self._db = db
 
-    async def poll_pending_jobs(self):  # TODO why async
-        """Polls for pending jobs (documents to chunk + store in mongo)"""
-        client = AsyncMongoClient("string here")  # pyright: ignore[reportUnknownVariableType]
-
-        await init_beanie(database=client.name, document_models=[Job, PdfInfo])
-
-        async for job in Job.find(Job.status == JobStatus.PENDING):
-            job.status = JobStatus.PROCESSING
-            await job.save()
-
-            pdf_info = await PdfInfo.get(job.document_id)
-
-            if pdf_info is None:
-                raise DocumentNotFound(f"PDF Info with id {job.document_id} not found")
-
-            await self.ingest(pdf_info)
-
-    async def ingest(self, pdf_info: PdfInfo):
-        """chunking"""
-
+    async def ingest(self, pdf_info: ScrapedPdfInfo):
+        """Download, chunk, and embed PDF content."""
         pdf_chunks = await self._get_pdf_chunks_from_url(pdf_info.url)
 
-        # TODO generate embeddings
-        # TODO store in mongo
+        embeddings = await self._generate_embeddings(pdf_chunks)
+        await self._store_chunks(pdf_chunks, embeddings, pdf_info.publish_date)
 
     async def _get_pdf_chunks_from_url(self, url: str):
+        """Download PDF from URL and split into markdown chunks."""
         async with httpx.AsyncClient() as client:
             response = await client.get(url)
             response.raise_for_status()
@@ -48,9 +47,51 @@ class Ingester:
             pdf = pymupdf.open(stream=pdf_bytes, filetype="pdf")
             markdown_text = pymupdf4llm.to_markdown(pdf)
 
-            splitter = MarkdownTextSplitter()
+            splitter = MarkdownTextSplitter(chunk_size=1000, chunk_overlap=200)
 
             return splitter.split_text(markdown_text)
 
+    async def _generate_embeddings(self, chunks: list[str]) -> list[list[float]]:
+        """Generate embeddings for text chunks using Gemini."""
+        return self._gemini_client.embed_chunks(chunks)
 
-asyncio.run(main())
+    async def _store_chunks(
+        self, chunks: list[str], embeddings: list[list[float]], publish_time: str
+    ):
+        publish_dt = datetime.fromisoformat(publish_time)
+
+        docs = [
+            {"text": chunk, "embedding": embedding, "publishTime": publish_dt}
+            for chunk, embedding in zip(chunks, embeddings)
+        ]
+
+        await self._db[self._vector_collection_name].insert_many(docs)
+
+
+async def main():
+    """Initialize connection and start polling for jobs."""
+    mongodb_connection_string = Config.get_mongodb_connection_string()
+    mongodb_database_name = Config.get_mongodb_database_name()
+    mongodb_vector_collection_name = Config.get_mongodb_vector_collection_name()
+    gemini_api_key = Config.get_gemini_api_key()
+
+    client = AsyncMongoClient(mongodb_connection_string)
+    db = client[mongodb_database_name]
+
+    await init_beanie(database=db, document_models=[Job, PdfInfo])
+
+    job_repo = JobRepository(db)
+    pdf_repo = PdfInfoRepository(db)
+
+    job_service = JobService(job_repo)
+    pdf_info_service = PdfInfoService(pdf_repo)
+
+    gemini_client = GeminiClient(gemini_api_key)
+    ingester = Ingester(gemini_client, mongodb_vector_collection_name, db)
+
+    service = IngestionService(job_service, pdf_info_service)
+    await service.poll_and_process(ingester)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
