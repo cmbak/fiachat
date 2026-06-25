@@ -15,6 +15,8 @@ from gemini_client import GeminiClient
 from repositories.job_repository import JobRepository
 from repositories.pdf_info_repository import PdfInfoRepository
 from services.ingestion_service import IngestionService
+from services.job_service import JobService
+from services.pdf_info_service import PdfInfoService
 
 
 class ScrapedPdfInfo(NamedTuple):
@@ -81,10 +83,13 @@ async def main():
     job_repo = JobRepository(db)
     pdf_repo = PdfInfoRepository(db)
 
+    job_service = JobService(job_repo)
+    pdf_info_service = PdfInfoService(pdf_repo)
+
     gemini_client = GeminiClient(gemini_api_key)
     ingester = Ingester(gemini_client, mongodb_vector_collection_name, db)
 
-    service = IngestionService(job_repo, pdf_repo)
+    service = IngestionService(job_service, pdf_info_service)
     await service.poll_and_process(ingester)
 
 

@@ -11,6 +11,7 @@ def make_job(mocker, doc_id, attempts=0, retry_after=None):
     job.status = JobStatus.PENDING
     job.attempts = attempts
     job.retry_after = retry_after or datetime.min
+    job.set = mocker.AsyncMock()
     return job
 
 
@@ -22,6 +23,7 @@ def make_pdf_info(mocker, url: str, title: str = "Test", status: PdfInfoStatus =
     pdf.title = title
     pdf.publish_date = "2026-01-01T00:00:00"
     pdf.status = status
+    pdf.set = mocker.AsyncMock()
     return pdf
 
 
