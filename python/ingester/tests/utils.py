@@ -14,14 +14,14 @@ def make_job(mocker, doc_id, attempts=0, retry_after=None):
     return job
 
 
-def make_pdf_info(mocker, url, title="Test"):
+def make_pdf_info(mocker, url: str, title: str = "Test", status: PdfInfoStatus = PdfInfoStatus.PENDING_INDEXING):
     """Create a mock PdfInfo object for testing."""
     pdf = mocker.MagicMock()
     pdf.id = url
     pdf.url = url
     pdf.title = title
     pdf.publish_date = "2026-01-01T00:00:00"
-    pdf.status = PdfInfoStatus.PENDING_INDEXING
+    pdf.status = status
     return pdf
 
 

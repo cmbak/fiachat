@@ -117,5 +117,24 @@ All tests should follow the Arrange-Act-Assert pattern unless it is not appropri
 
 ### Code Style
 
-All python methods should have a docstring to briefly explain what the method does, it should not specify if a method could raise an exception
-Always use type annotations
+All Python methods should have a docstring to briefly explain what the method does. It should not specify if a method could raise an exception.
+
+Always use type annotations on function parameters and return types (e.g., `def get(self, id: str) -> Document:`).
+
+### Test Naming and Structure
+
+Use the `unit_of_work_state_under_test_expected_behaviour` format for test names in snake_case (e.g., `test_get_valid_id_returns_document`, `test_update_invalid_id_raises_attribute_error`). Clear test names eliminate the need for docstrings.
+
+Organize test logic into Arrange/Act/Assert sections with blank lines between them:
+```python
+async def test_get_valid_id_returns_document(base_repository, mocker):
+    # Arrange
+    job = make_job(mocker, "doc1")
+    base_repository.model.get = mocker.AsyncMock(return_value=job)
+
+    # Act
+    result = await base_repository.get("job123")
+
+    # Assert
+    assert result == job
+```

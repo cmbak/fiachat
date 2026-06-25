@@ -1,4 +1,6 @@
 import asyncio
+from datetime import datetime
+from typing import NamedTuple
 from pymongo import AsyncMongoClient
 from beanie import init_beanie  # type: ignore
 from models.job import Job
@@ -15,13 +17,18 @@ from repositories.pdf_info_repository import PdfInfoRepository
 from services.ingestion_service import IngestionService
 
 
+class ScrapedPdfInfo(NamedTuple):
+    url: str
+    publish_date: str
+
+
 class Ingester:
     def __init__(self, gemini_client: GeminiClient, vector_collection_name: str, db):
         self._gemini_client = gemini_client
         self._vector_collection_name = vector_collection_name
         self._db = db
 
-    async def ingest(self, pdf_info):
+    async def ingest(self, pdf_info: ScrapedPdfInfo):
         """Download, chunk, and embed PDF content."""
         pdf_chunks = await self._get_pdf_chunks_from_url(pdf_info.url)
 
@@ -46,7 +53,9 @@ class Ingester:
         """Generate embeddings for text chunks using Gemini."""
         return self._gemini_client.embed_chunks(chunks)
 
-    async def _store_chunks(self, chunks: list[str], embeddings: list[list[float]], publish_time: str):
+    async def _store_chunks(
+        self, chunks: list[str], embeddings: list[list[float]], publish_time: str
+    ):
         publish_dt = datetime.fromisoformat(publish_time)
 
         docs = [
