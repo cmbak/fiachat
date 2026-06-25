@@ -111,6 +111,10 @@ Standalone Angular components. Auth state is managed by `AuthService` (Firebase 
 ### Test stack
 
 Backend tests use xUnit + NSubstitute + AutoFixture + FluentAssertions. Frontend uses vitest. Tests are in `FormulaChatApi/FormulaChatApi.Tests/`.
+
+## Learning
+
+When any foundational software engineering concept comes up in conversation — distributed systems, databases, consistency models, design patterns, etc. — automatically invoke the `learn-concept` skill to capture it. Check `.claude/learning/INDEX.md` first to avoid duplicates. Notes are stored in `.claude/learning/concepts/`.
 Python tests use unittest
 
 All tests should follow the Arrange-Act-Assert pattern unless it is not appropriate
