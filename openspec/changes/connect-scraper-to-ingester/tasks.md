@@ -1,31 +1,31 @@
 ## 1. Setup and Dependencies
 
-- [ ] 1.1 Add `testcontainers` dependency to Python requirements (for ephemeral MongoDB in tests)
-- [ ] 1.2 Create `scraper/cli.py` module with click or argparse CLI framework
-- [ ] 1.3 Create shared config module for reading MongoDB URI and other settings from environment
+- [x] 1.1 Add `testcontainers` dependency to Python requirements (for ephemeral MongoDB in tests)
+- [x] 1.2 Create `scraper/cli.py` module with click or argparse CLI framework
+- [x] 1.3 Create shared config module for reading MongoDB URI and other settings from environment
 
 ## 2. Scraper MongoDB Pipeline
 
-- [ ] 2.1 Update `scraper/scraper/items.py` to define `ScrapedPdfItem` with fields: url, title, publish_date
-- [ ] 2.2 Implement `MongoPipeline` class in `scraper/scraper/pipelines.py` with dependency-injected MongoDB URI
-- [ ] 2.3 Implement atomic write method in `MongoPipeline` that writes `PdfInfo` and `Job` in a single transaction
-- [ ] 2.4 Update `scraper/scraper/settings.py` to register `MongoPipeline` and configure it with `MONGO_URI` from environment
-- [ ] 2.5 Refactor `DocumentsSpider` to yield `ScrapedPdfItem` objects instead of storing in memory
+- [x] 2.1 Update `scraper/scraper/items.py` to define `ScrapedPdfItem` with fields: url, title, publish_date
+- [x] 2.2 Implement `MongoPipeline` class in `scraper/scraper/pipelines.py` with dependency-injected MongoDB URI
+- [x] 2.3 Implement atomic write method in `MongoPipeline` that writes `PdfInfo` and `Job` in a single transaction
+- [x] 2.4 Update `scraper/scraper/settings.py` to register `MongoPipeline` and configure it with `MONGO_URI` from environment
+- [x] 2.5 Refactor `DocumentsSpider` to yield `ScrapedPdfItem` objects instead of storing in memory
 
 ## 3. Scraper Cron Entrypoint
 
-- [ ] 3.1 Create `scraper/cli.py` with `run` subcommand that executes Scrapy spider and exits
-- [ ] 3.2 Implement configuration loading in CLI (read `MONGO_URI` from environment, pass to Scrapy settings)
-- [ ] 3.3 Add error handling and logging to CLI (log to stdout/stderr on success/failure)
-- [ ] 3.4 Add exit codes: 0 for success, non-zero for errors
+- [x] 3.1 Create `scraper/cli.py` with `run` subcommand that executes Scrapy spider and exits
+- [x] 3.2 Implement configuration loading in CLI (read `MONGO_URI` from environment, pass to Scrapy settings)
+- [x] 3.3 Add error handling and logging to CLI (log to stdout/stderr on success/failure)
+- [x] 3.4 Add exit codes: 0 for success, non-zero for errors
 - [ ] 3.5 Test CLI manually: `python -m scraper.cli run` should scrape and write to MongoDB
 
 ## 4. Ingester Cron Entrypoint
 
-- [ ] 4.1 Refactor `python/ingester/ingester.py` `main()` to call `IngestionService.poll_and_process()` once and exit
-- [ ] 4.2 Ensure ingester reads MongoDB URI and other config from environment variables
-- [ ] 4.3 Add logging to ingester: progress (PENDING → PROCESSING → COMPLETED/FAILED) and summary
-- [ ] 4.4 Add exit codes: 0 for success (even if some jobs failed), non-zero for fatal errors (e.g., MongoDB unavailable)
+- [x] 4.1 Refactor `python/ingester/ingester.py` `main()` to call `IngestionService.poll_and_process()` once and exit
+- [x] 4.2 Ensure ingester reads MongoDB URI and other config from environment variables
+- [x] 4.3 Add logging to ingester: progress (PENDING → PROCESSING → COMPLETED/FAILED) and summary
+- [x] 4.4 Add exit codes: 0 for success (even if some jobs failed), non-zero for fatal errors (e.g., MongoDB unavailable)
 - [ ] 4.5 Test CLI manually: `python python/ingester/ingester.py` should poll once and exit
 
 ## 5. Scraper Integration Tests

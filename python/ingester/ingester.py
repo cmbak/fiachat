@@ -1,7 +1,10 @@
 import asyncio
+import logging
+import sys
 from datetime import datetime
 from typing import NamedTuple
 from pymongo import AsyncMongoClient
+from pymongo.errors import ConnectionFailure
 from beanie import init_beanie  # type: ignore
 from models.job import Job
 from models.pdf_info import PdfInfo
@@ -17,6 +20,13 @@ from repositories.pdf_info_repository import PdfInfoRepository
 from services.ingestion_service import IngestionService
 from services.job_service import JobService
 from services.pdf_info_service import PdfInfoService
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(message)s",
+    stream=sys.stdout,
+)
+logger = logging.getLogger(__name__)
 
 
 class ScrapedPdfInfo(NamedTuple):
@@ -58,6 +68,7 @@ class Ingester:
     async def _store_chunks(
         self, chunks: list[str], embeddings: list[list[float]], publish_time: str
     ):
+        """Store text chunks with embeddings in the vector collection."""
         publish_dt = datetime.fromisoformat(publish_time)
 
         docs = [
@@ -68,17 +79,23 @@ class Ingester:
         await self._db[self._vector_collection_name].insert_many(docs)
 
 
-async def main():
-    """Initialize connection and start polling for jobs."""
+async def main() -> None:
+    """Initialize connection, poll for pending jobs once, and exit."""
     mongodb_connection_string = Config.get_mongodb_connection_string()
     mongodb_database_name = Config.get_mongodb_database_name()
     mongodb_vector_collection_name = Config.get_mongodb_vector_collection_name()
     gemini_api_key = Config.get_gemini_api_key()
 
-    client = AsyncMongoClient(mongodb_connection_string)
-    db = client[mongodb_database_name]
+    logger.info("Starting ingester...")
 
-    await init_beanie(database=db, document_models=[Job, PdfInfo])
+    try:
+        client = AsyncMongoClient(mongodb_connection_string)
+        db = client[mongodb_database_name]
+
+        await init_beanie(database=db, document_models=[Job, PdfInfo])
+    except ConnectionFailure as e:
+        logger.error(f"MongoDB connection failed: {e}")
+        sys.exit(1)
 
     job_repo = JobRepository(db)
     pdf_repo = PdfInfoRepository(db)
@@ -90,7 +107,10 @@ async def main():
     ingester = Ingester(gemini_client, mongodb_vector_collection_name, db)
 
     service = IngestionService(job_service, pdf_info_service)
-    await service.poll_and_process(ingester)
+    completed, failed = await service.poll_and_process(ingester)
+
+    logger.info(f"Processed {completed + failed} jobs: {completed} completed, {failed} failed")
+    sys.exit(0)
 
 
 if __name__ == "__main__":
