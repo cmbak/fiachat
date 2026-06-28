@@ -24,28 +24,6 @@ public class ChunkService(IChunkRepository chunkRepository) : IChunkService
 
         await chunkRepository.InsertManyAsync(documents);
     }
-
-    public async Task<string> CreateVectorIndexAsync()
-    {
-        var indexName = "vector_index";
-        
-        var model = new CreateVectorSearchIndexModel<Chunk>(
-            vectorDoc => vectorDoc.Embedding,
-            indexName,
-            VectorSimilarity.Cosine,
-            768); // TODO get from settings
-
-        try
-        {
-            await chunkRepository.CreateVectorIndexAsync(model);
-        }
-        catch (Exception e)
-        {
-            throw new ApplicationException($"Error creating the vector index {e.Message}");
-        }
-
-        return $"{indexName} is ready for querying";
-    }
     
     public async Task<List<Chunk>?> PerformVectorQueryAsync(float[] vector) => 
         await chunkRepository.PerformVectorQueryAsync(vector);

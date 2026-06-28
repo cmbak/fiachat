@@ -1,4 +1,5 @@
-﻿using FormulaChatApi.Models;
+﻿using FormulaChatApi.Configuration;
+using FormulaChatApi.Models;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
 

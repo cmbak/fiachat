@@ -1,4 +1,5 @@
-﻿using FormulaChatApi.Models;
+﻿using FormulaChatApi.Configuration;
+using FormulaChatApi.Models;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
 
@@ -18,36 +19,6 @@ public class ChunkRepository : IChunkRepository
 
     public async Task InsertManyAsync(IEnumerable<Chunk> documents) =>
         await GetCollection().InsertManyAsync(documents);
-    
-    public async Task CreateVectorIndexAsync(CreateVectorSearchIndexModel<Chunk> model)
-    {
-        var searchIndexes = GetCollection().SearchIndexes;
-        await searchIndexes.CreateOneAsync(model);
-        
-        // TODO change console => logging
-        Console.WriteLine($"New search index {model.Name} being created");
-        Console.WriteLine("Polling to check if index created...");
-
-        var queryable = false;
-        while (!queryable)
-        {
-            var indexes = await searchIndexes.ListAsync();
-
-            foreach (var index in indexes.ToEnumerable())
-            {
-                if (index["name"] == model.Name)
-                {
-                    queryable = index["queryable"].AsBoolean;
-                }
-            }
-
-            if (!queryable)
-            {
-                Thread.Sleep(5000);
-            }
-        }
-        Console.WriteLine("index created");
-    }
 
     public async Task<List<Chunk>?> PerformVectorQueryAsync(float[] vector)
     {

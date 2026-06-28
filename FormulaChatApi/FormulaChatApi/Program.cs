@@ -1,4 +1,5 @@
 using FormulaChatApi.Clients;
+using FormulaChatApi.Configuration;
 using FormulaChatApi.Models;
 using FormulaChatApi.Services;
 using FormulaChatApi.Services.AI;
@@ -56,12 +57,12 @@ app.UseAuthorization();
 
 app.MapPost("/query", async ([FromBody] Query query, [FromServices] IAiService aiService, [FromServices] IQuestionService questionService ) =>
 {
-    app.Logger.LogInformation($"Query received: {query.Question}");
+    app.Logger.LogInformation("Query received: {QueryQuestion}", query.Question);
     
     var answer = await aiService.GenerateAnswerAsync(query.Question);
     await questionService.InsertQuestionAsync(query.Question, answer);
     
-    return Results.Created($"/questions/{query.Question}", query);
+    return Results.Created($"/questions/{query.Question}", answer);
 });
 
 app.Run();

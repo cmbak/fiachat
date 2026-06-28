@@ -1,4 +1,4 @@
-﻿namespace FormulaChatApi.Models;
+﻿namespace FormulaChatApi.Configuration;
 
 public class RagDbSettings
 {

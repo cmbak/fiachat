@@ -7,33 +7,6 @@ namespace FormulaChatApi.Services.AI;
 public class AiService(IEmbeddingClient embeddingClient, IChunkService chunkService, ILogger<AiService> logger)
     : IAiService
 {
-    public async Task<Dictionary<string, float[]>> GetEmbeddingsAsync(List<string> texts, DateTimeOffset publishTime)
-    {
-        Dictionary<string, float[]> documentData = [];
-
-        try
-        {
-            var embeddingResponse = await embeddingClient.GetEmbeddingResponseAsync(texts);
-            
-            if (embeddingResponse == null)
-            {
-                return documentData;
-            }
-            
-            for (var i = 0; i < texts.Count; i++)
-            {
-                documentData[texts[i]] = embeddingResponse[i].Values.ToArray();
-            }
-
-            return documentData;
-        }
-        catch (Exception e)
-        {
-            // TODO change exception type?
-            throw new ApplicationException(e.Message);
-        }
-    }
-
     public async Task<string> GenerateAnswerAsync(string question)
     {
         logger.LogInformation("Generating answer for question: {Question}", question);
