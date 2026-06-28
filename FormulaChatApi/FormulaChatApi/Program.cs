@@ -1,26 +1,34 @@
 using FormulaChatApi.Clients;
 using FormulaChatApi.Configuration;
 using FormulaChatApi.Models;
-using FormulaChatApi.Services;
 using FormulaChatApi.Services.AI;
 using FormulaChatApi.Services.ChunkRepository;
 using FormulaChatApi.Services.ChunkService;
 using FormulaChatApi.Services.QuestionRepository;
 using FormulaChatApi.Services.QuestionService;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Configuration.AddEnvironmentVariables();
+
 builder.Services.Configure<RagDbSettings>(
     builder.Configuration.GetSection("RagDbSettings"));
+
+builder.Services.Configure<GeminiConfiguration>(builder.Configuration.GetSection("Gemini"));
 
 // Add services to the container.
 builder.Services.AddSingleton<IAiService, AiService>();
 builder.Services.AddSingleton<IChunkRepository, ChunkRepository>();
 builder.Services.AddSingleton<IChunkService, ChunkService>();
+
 builder.Services.AddSingleton<IEmbeddingClient>(provider =>
-    new EmbeddingClient(provider.GetRequiredService<IHttpClientFactory>(), provider.GetRequiredService<ILogger<EmbeddingClient>>()));
+    new EmbeddingClient(
+        provider.GetRequiredService<IHttpClientFactory>(),
+        provider.GetRequiredService<ILogger<EmbeddingClient>>(),
+        provider.GetRequiredService<IOptions<GeminiConfiguration>>()));
+
 builder.Services.AddSingleton<IQuestionRepository, QuestionRepository>();
 builder.Services.AddSingleton<IQuestionService, QuestionService>();
 

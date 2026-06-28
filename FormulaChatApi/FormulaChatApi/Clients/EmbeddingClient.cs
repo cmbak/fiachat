@@ -2,10 +2,12 @@
 using FormulaChatApi.Models.EmbeddingRequest;
 using Google.GenAI;
 using System.Text.Json;
+using FormulaChatApi.Configuration;
+using Microsoft.Extensions.Options;
 
 namespace FormulaChatApi.Clients;
 
-public class EmbeddingClient(IHttpClientFactory httpClientFactory, ILogger<EmbeddingClient> logger)
+public class EmbeddingClient(IHttpClientFactory httpClientFactory, ILogger<EmbeddingClient> logger, IOptions<GeminiConfiguration> geminiConfiguration)
     : IEmbeddingClient
 {
     private const int OutputDimensionality = 768;
@@ -16,8 +18,6 @@ public class EmbeddingClient(IHttpClientFactory httpClientFactory, ILogger<Embed
         logger.LogInformation("Generating question embedding: {Question}", question);
         
         using var client = httpClientFactory.CreateClient("EmbeddingClient");
-        
-        logger.LogInformation("created http client");
         
         var uri = $"./{EmbeddingModel}:embedContent";
         var prompt = $"task: question answering | query: {question}";
@@ -33,17 +33,16 @@ public class EmbeddingClient(IHttpClientFactory httpClientFactory, ILogger<Embed
 
         if (!response.IsSuccessStatusCode)
         {
-            throw new ApplicationException(response.ToString());
+            throw new ApplicationException(response.Content.ToString()); // TODO configure middleware or other approach
         }
 
-        logger.LogInformation(await response.Content.ReadAsStringAsync());
         var content = await response.Content.ReadFromJsonAsync<EmbeddingResponse>();
         return content?.Embedding.Values.ToArray() ?? throw new InvalidOperationException("Response content is empty");
     }
     
     public async Task<string?> GenerateAnswerAsync(string question, string context)
     {
-        await using var client = new Client(apiKey: "");
+        await using var client = new Client(apiKey: geminiConfiguration.Value.ApiKey);
 
         var prompt = $"""
                       You are an unbiased database of historical F1 stewarding decisions.
