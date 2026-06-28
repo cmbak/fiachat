@@ -1,21 +1,21 @@
 ﻿using AutoFixture;
 using FormulaChatApi.Models;
 using FormulaChatApi.Services;
-using FormulaChatApi.Services.VectorRepository;
-using FormulaChatApi.Services.VectorService;
+using FormulaChatApi.Services.ChunkRepository;
+using FormulaChatApi.Services.ChunkService;
 using NSubstitute;
 
 namespace FormulaChatApi.Tests;
 
-public class VectorServiceTests
+public class ChunkServiceTests
 {
-    private readonly IVectorService _documentService;
-    private readonly IVectorRepository _documentRepository;
+    private readonly IChunkService _documentService;
+    private readonly IChunkRepository _documentRepository;
 
-    public VectorServiceTests()
+    public ChunkServiceTests()
     {
-        _documentRepository = Substitute.For<IVectorRepository>();
-        _documentService = new VectorService(_documentRepository);
+        _documentRepository = Substitute.For<IChunkRepository>();
+        _documentService = new ChunkService(_documentRepository);
     }
 
     [Fact]
@@ -31,7 +31,7 @@ public class VectorServiceTests
         _documentService.AddDocumentsAsync(embeddings, time);
 
         // Assert
-        var expectedDocs = embeddings.Select(embedding => new VectorDocument(
+        var expectedDocs = embeddings.Select(embedding => new Chunk(
             embedding.Key,
             embedding.Value,
             time
@@ -40,7 +40,7 @@ public class VectorServiceTests
         _documentRepository
             .Received()
             .InsertManyAsync(
-                Arg.Is<List<VectorDocument>>(docs => docs.SequenceEqual(expectedDocs))
+                Arg.Is<List<Chunk>>(docs => docs.SequenceEqual(expectedDocs))
             );
     }
 

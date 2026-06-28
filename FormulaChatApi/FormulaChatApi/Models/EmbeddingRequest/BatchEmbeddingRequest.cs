@@ -9,7 +9,7 @@ public class BatchEmbeddingRequest
     [JsonPropertyName("task_type")]
     public string TaskType { get; set; } = string.Empty;
     [JsonPropertyName("content")]
-    public Content Content { get; set; } = new Content();
+    public required Content Content { get; set; }
     [JsonPropertyName("output_dimensionality")]
     public int OutputDimensionality { get; set; }
 }

@@ -28,10 +28,7 @@ public class EmbeddingClient : IEmbeddingClient
             {
                 Model = $"models/{EmbeddingModel}", // config
                 TaskType = TaskTypes.RetrievalDocument,
-                Content = new Content
-                {
-                    Parts = [new Part { Text = chunk }],
-                },
+                Content = new Content([new Part(chunk)]),
                 OutputDimensionality = OutputDimensionality,
             })
             .ToList();
@@ -44,7 +41,7 @@ public class EmbeddingClient : IEmbeddingClient
 
         if (!response.IsSuccessStatusCode)
         {
-            throw new ApplicationException(response.ToString());
+            throw new ApplicationException(await response.Content.ReadAsStringAsync());
         }
         
         var content = await response.Content.ReadFromJsonAsync<BatchEmbeddingResponse>();
@@ -54,20 +51,18 @@ public class EmbeddingClient : IEmbeddingClient
 
     public async Task<float[]> GenerateQuestionEmbeddingAsync(string question)
     {
+        _logger.LogInformation("Generating question embedding: {Question}", question);
+        
         using var client = _httpClientFactory.CreateClient("EmbeddingClient");
+        
+        _logger.LogInformation("created http client");
+        
         var uri = $"./{EmbeddingModel}:embedContent";
         var prompt = $"task: question answering | query: {question}";
 
-        var request = new BatchEmbeddingRequest
-            {
-                Model = $"models/{EmbeddingModel}", // config
-                // TaskType = TaskTypes.QuestionAnswering,
-                Content = new Content
-                {
-                    Parts = [new Part { Text = prompt }],
-                },
-                OutputDimensionality = OutputDimensionality,
-            };
+        var requestContent = new Content([new Part(prompt)]);
+        
+        var request = new EmbeddingRequest(question, requestContent, 768); // TODO from settings
         
         var requestJson = JsonSerializer.Serialize(request, new JsonSerializerOptions { WriteIndented = false });
         _logger.LogInformation("Sending question embedding request to {Uri}: {RequestJson}", uri, requestJson);
@@ -79,8 +74,9 @@ public class EmbeddingClient : IEmbeddingClient
             throw new ApplicationException(response.ToString());
         }
 
-        var content = await response.Content.ReadFromJsonAsync<Embedding>();
-        return content?.Values?.ToArray() ?? throw new InvalidOperationException("Response content is empty");
+        _logger.LogInformation(await response.Content.ReadAsStringAsync());
+        var content = await response.Content.ReadFromJsonAsync<EmbeddingResponse>();
+        return content?.Embedding.Values.ToArray() ?? throw new InvalidOperationException("Response content is empty");
     }
     
     public async Task<string?> GenerateAnswerAsync(string question, string context)

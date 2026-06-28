@@ -2,10 +2,10 @@ using FormulaChatApi.Clients;
 using FormulaChatApi.Models;
 using FormulaChatApi.Services;
 using FormulaChatApi.Services.AI;
+using FormulaChatApi.Services.ChunkRepository;
+using FormulaChatApi.Services.ChunkService;
 using FormulaChatApi.Services.QuestionRepository;
 using FormulaChatApi.Services.QuestionService;
-using FormulaChatApi.Services.VectorRepository;
-using FormulaChatApi.Services.VectorService;
 using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,8 +16,8 @@ builder.Services.Configure<RagDbSettings>(
 
 // Add services to the container.
 builder.Services.AddSingleton<IAiService, AiService>();
-builder.Services.AddSingleton<IVectorRepository, VectorRepository>();
-builder.Services.AddSingleton<IVectorService, VectorService>();
+builder.Services.AddSingleton<IChunkRepository, ChunkRepository>();
+builder.Services.AddSingleton<IChunkService, ChunkService>();
 builder.Services.AddSingleton<IEmbeddingClient>(provider =>
     new EmbeddingClient(provider.GetRequiredService<IHttpClientFactory>(), provider.GetRequiredService<ILogger<EmbeddingClient>>()));
 builder.Services.AddSingleton<IQuestionRepository, QuestionRepository>();
@@ -32,7 +32,9 @@ builder.Services.AddHttpClient("EmbeddingClient", httpClient =>
     httpClient.DefaultRequestHeaders.Add("x-goog-api-key", builder.Configuration["Gemini:ApiKey"]);
 });
 
-builder.Services.AddHostedService<VectorDbInitialiserService>();
+// builder.Services.AddHostedService<VectorDbInitialiserService>();
+
+builder.Services.AddProblemDetails();
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

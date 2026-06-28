@@ -7,3 +7,4 @@ public class BatchEmbeddingResponse
     [JsonPropertyName("embeddings")]
     public List<Embedding> Embeddings { get; set; } = [];
 }
+

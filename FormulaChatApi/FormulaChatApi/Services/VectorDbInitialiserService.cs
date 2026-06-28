@@ -1,12 +1,12 @@
-﻿using FormulaChatApi.Services.VectorService;
+﻿using FormulaChatApi.Services.ChunkService;
 
 namespace FormulaChatApi.Services;
 
-public class VectorDbInitialiserService(IVectorService vectorService) : IHostedService
+public class VectorDbInitialiserService(IChunkService chunkService) : IHostedService
 {
     public async Task StartAsync(CancellationToken cancellationToken)
     {
-        await vectorService.CreateVectorIndexAsync();
+        await chunkService.CreateVectorIndexAsync();
         Console.WriteLine();
     }
 

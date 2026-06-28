@@ -1,26 +1,25 @@
 ﻿using FormulaChatApi.Models;
 using Microsoft.Extensions.Options;
-using MongoDB.Bson;
 using MongoDB.Driver;
 
-namespace FormulaChatApi.Services.VectorRepository;
+namespace FormulaChatApi.Services.ChunkRepository;
 
-public class VectorRepository : IVectorRepository
+public class ChunkRepository : IChunkRepository
 {
     private readonly IMongoDatabase _database;
     private readonly string _collectionName;
 
-    public VectorRepository(IOptions<RagDbSettings> ragDbSettings)
+    public ChunkRepository(IOptions<RagDbSettings> ragDbSettings)
     {
         var mongoClient = new MongoClient(ragDbSettings.Value.ConnectionString);
         _collectionName = ragDbSettings.Value.VectorCollectionName;
         _database = mongoClient.GetDatabase(ragDbSettings.Value.DatabaseName);
     }
 
-    public async Task InsertManyAsync(IEnumerable<VectorDocument> documents) =>
+    public async Task InsertManyAsync(IEnumerable<Chunk> documents) =>
         await GetCollection().InsertManyAsync(documents);
     
-    public async Task CreateVectorIndexAsync(CreateVectorSearchIndexModel<VectorDocument> model)
+    public async Task CreateVectorIndexAsync(CreateVectorSearchIndexModel<Chunk> model)
     {
         var searchIndexes = GetCollection().SearchIndexes;
         await searchIndexes.CreateOneAsync(model);
@@ -50,12 +49,22 @@ public class VectorRepository : IVectorRepository
         Console.WriteLine("index created");
     }
 
-    public async Task<List<BsonDocument>?> PerformVectorQueryAsync(BsonDocument[] queryPipeline)
+    public async Task<List<Chunk>?> PerformVectorQueryAsync(float[] vector)
     {
-        var res = await GetCollection().AggregateAsync<BsonDocument>(queryPipeline);
-        return await res.ToListAsync();
+        var limit = 5;
+        
+        var vectorSearchOptions = new VectorSearchOptions<Chunk>
+        {
+            IndexName = "vector_index",
+            NumberOfCandidates = 10
+        };
+
+        return await GetCollection()
+            .Aggregate()
+            .VectorSearch(v => v.Embedding, vector, limit, vectorSearchOptions)
+            .ToListAsync();
     }
 
-    private IMongoCollection<VectorDocument> GetCollection() =>
-        _database.GetCollection<VectorDocument>(_collectionName);
+    private IMongoCollection<Chunk> GetCollection() =>
+        _database.GetCollection<Chunk>(_collectionName);
 }

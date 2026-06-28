@@ -1,10 +1,10 @@
 ﻿using FormulaChatApi.Clients;
-using FormulaChatApi.Services.VectorService;
-using MongoDB.Bson;
+using FormulaChatApi.Models;
+using FormulaChatApi.Services.ChunkService;
 
 namespace FormulaChatApi.Services.AI;
 
-public class AiService(IEmbeddingClient embeddingClient, IVectorService vectorService, ILogger<AiService> logger)
+public class AiService(IEmbeddingClient embeddingClient, IChunkService chunkService, ILogger<AiService> logger)
     : IAiService
 {
     public async Task<Dictionary<string, float[]>> GetEmbeddingsAsync(List<string> texts, DateTimeOffset publishTime)
@@ -39,7 +39,7 @@ public class AiService(IEmbeddingClient embeddingClient, IVectorService vectorSe
         logger.LogInformation("Generating answer for question: {Question}", question);
         
         var questionEmbedding = await embeddingClient.GenerateQuestionEmbeddingAsync(question);
-        var retrievedDocs = await vectorService.PerformVectorQueryAsync(questionEmbedding);
+        var retrievedDocs = await chunkService.PerformVectorQueryAsync(questionEmbedding);
 
         if (retrievedDocs == null || retrievedDocs.Count == 0)
         {
@@ -52,7 +52,6 @@ public class AiService(IEmbeddingClient embeddingClient, IVectorService vectorSe
         return response ?? throw new ApplicationException("No response from AI client");
     }
 
-    private string GetTextFromDocs(List<BsonDocument> docs) =>
-        string.Join("\n\n---\n\n", docs
-            .Select(doc => doc.GetValue("text", "").AsString));
+    private string GetTextFromDocs(List<Chunk> docs) =>
+        string.Join("\n\n---\n\n", docs.Select(doc => doc.Text));
 }
