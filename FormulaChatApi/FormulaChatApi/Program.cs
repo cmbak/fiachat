@@ -6,6 +6,7 @@ using FormulaChatApi.Services.QuestionRepository;
 using FormulaChatApi.Services.QuestionService;
 using FormulaChatApi.Services.VectorRepository;
 using FormulaChatApi.Services.VectorService;
+using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -51,6 +52,16 @@ app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
-app.MapControllers();
+// app.MapControllers();
+
+app.MapPost("/query", async ([FromBody] Query query, [FromServices] IAIService aiService, [FromServices] IQuestionService questionService ) =>
+{
+    app.Logger.LogInformation($"Query received: {query.Question}");
+    
+    var answer = await aiService.GenerateAnswerAsync(query.Question);
+    await questionService.InsertQuestionAsync(query.Question, answer);
+    
+    return Results.Created($"/questions/{query.Question}", query);
+});
 
 app.Run();
