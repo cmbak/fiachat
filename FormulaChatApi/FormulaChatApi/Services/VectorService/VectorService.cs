@@ -5,15 +5,8 @@ using MongoDB.Driver;
 
 namespace FormulaChatApi.Services.VectorService;
 
-public class VectorService : IVectorService
+public class VectorService(IVectorRepository vectorRepository) : IVectorService
 {
-    private readonly IVectorRepository _vectorRepository;
-
-    public VectorService(IVectorRepository vectorRepository)
-    {
-        _vectorRepository = vectorRepository;
-    }
-
     public async Task AddDocumentsAsync(Dictionary<string, float[]> embeddings, DateTimeOffset publishTime)
     {
         if (embeddings.Count == 0)
@@ -30,7 +23,7 @@ public class VectorService : IVectorService
             ))
             .ToList();
 
-        await _vectorRepository.InsertManyAsync(documents);
+        await vectorRepository.InsertManyAsync(documents);
     }
 
     public async Task<string> CreateVectorIndexAsync()
@@ -45,7 +38,7 @@ public class VectorService : IVectorService
 
         try
         {
-            await _vectorRepository.CreateVectorIndexAsync(model);
+            await vectorRepository.CreateVectorIndexAsync(model);
         }
         catch (Exception e)
         {
@@ -92,6 +85,6 @@ public class VectorService : IVectorService
         };
 
         var pipeline = new[] { vectorSearchStage, projectStage };
-        return await _vectorRepository.PerformVectorQueryAsync(pipeline);
+        return await vectorRepository.PerformVectorQueryAsync(pipeline);
     }
 }

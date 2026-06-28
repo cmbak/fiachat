@@ -12,7 +12,6 @@ public class VectorRepository : IVectorRepository
 
     public VectorRepository(IOptions<RagDbSettings> ragDbSettings)
     {
-        Console.WriteLine(ragDbSettings.Value.ConnectionString);
         var mongoClient = new MongoClient(ragDbSettings.Value.ConnectionString);
         _collectionName = ragDbSettings.Value.VectorCollectionName;
         _database = mongoClient.GetDatabase(ragDbSettings.Value.DatabaseName);

@@ -5,14 +5,14 @@ using System.Text.Json;
 
 namespace FormulaChatApi.Clients;
 
-public class GeminiClient : IGeminiClient
+public class EmbeddingClient : IEmbeddingClient
 {
     private readonly IHttpClientFactory _httpClientFactory;
-    private readonly ILogger<GeminiClient> _logger;
+    private readonly ILogger<EmbeddingClient> _logger;
     private const int OutputDimensionality = 768;
     private const string EmbeddingModel = "gemini-embedding-2";
 
-    public GeminiClient(IHttpClientFactory httpClientFactory, ILogger<GeminiClient> logger)
+    public EmbeddingClient(IHttpClientFactory httpClientFactory, ILogger<EmbeddingClient> logger)
     {
         _httpClientFactory = httpClientFactory;
         _logger = logger;

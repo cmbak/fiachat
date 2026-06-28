@@ -1,7 +1,6 @@
 ﻿using System.Text.RegularExpressions;
-using FormulaChatApi.Services.Interfaces;
 
-namespace FormulaChatApi.Services;
+namespace FormulaChatApi.Services.UrlValidation;
 
 public class UrlValidationService : IUrlValidationService
 {

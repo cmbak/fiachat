@@ -15,11 +15,11 @@ builder.Services.Configure<RagDbSettings>(
     builder.Configuration.GetSection("RagDbSettings"));
 
 // Add services to the container.
-builder.Services.AddSingleton<IAIService, AIService>();
+builder.Services.AddSingleton<IAiService, AiService>();
 builder.Services.AddSingleton<IVectorRepository, VectorRepository>();
 builder.Services.AddSingleton<IVectorService, VectorService>();
-builder.Services.AddSingleton<IGeminiClient>(provider =>
-    new GeminiClient(provider.GetRequiredService<IHttpClientFactory>(), provider.GetRequiredService<ILogger<GeminiClient>>()));
+builder.Services.AddSingleton<IEmbeddingClient>(provider =>
+    new EmbeddingClient(provider.GetRequiredService<IHttpClientFactory>(), provider.GetRequiredService<ILogger<EmbeddingClient>>()));
 builder.Services.AddSingleton<IQuestionRepository, QuestionRepository>();
 builder.Services.AddSingleton<IQuestionService, QuestionService>();
 
@@ -52,7 +52,7 @@ app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
-app.MapPost("/query", async ([FromBody] Query query, [FromServices] IAIService aiService, [FromServices] IQuestionService questionService ) =>
+app.MapPost("/query", async ([FromBody] Query query, [FromServices] IAiService aiService, [FromServices] IQuestionService questionService ) =>
 {
     app.Logger.LogInformation($"Query received: {query.Question}");
     

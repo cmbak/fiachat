@@ -1,7 +1,6 @@
 ﻿using AutoFixture;
 using FormulaChatApi.Models;
 using FormulaChatApi.Services;
-using FormulaChatApi.Services.Interfaces;
 using FormulaChatApi.Services.VectorRepository;
 using FormulaChatApi.Services.VectorService;
 using NSubstitute;
