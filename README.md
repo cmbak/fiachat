@@ -42,42 +42,49 @@ Frontend runs on `http://localhost:4200`
 
 ### Scraper (Cron Job)
 
-Scrapes the FIA website for new published documents and writes them to MongoDB.
+Scrapes the FIA website for new published documents and writes them to MongoDB atomically (`PdfInfo` + `Job` in a single transaction).
 
-**Status:** Not yet implemented
-
-**Intended behavior:**
-- Finds new documents on the FIA website
-- Creates a `PdfInfo` record with document metadata (URL, title, publish date)
-- Creates a corresponding `Job` record with status `pending_indexing`
-- Runs on a schedule (cron job)
+Requires `MONGO_URI` environment variable.
 
 **Windows (PowerShell):**
 ```powershell
-cd python/scraper
-python -m scraper.scraper
+cd scraper
+$env:MONGO_URI = "mongodb+srv://..."
+python cli.py run
 ```
 
 **Unix (bash):**
 ```bash
-cd python/scraper
-python -m scraper.scraper
+cd scraper
+MONGO_URI="mongodb+srv://..." python cli.py run
+```
+
+**Cron example (daily at midnight UTC):**
+```cron
+0 0 * * * cd /app/scraper && MONGO_URI="..." python cli.py run
 ```
 
 ### Worker (Ingester)
 
 Processes pending jobs: downloads PDFs, chunks them, generates embeddings, and stores vectors in MongoDB.
 
+Requires `MONGO_URI`, `MONGO_DB_NAME`, `MONGO_VECTOR_COLLECTION`, and `GEMINI_API_KEY` environment variables.
+
 **Windows (PowerShell):**
 ```powershell
 cd python/ingester
-python -m ingester.ingester
+python ingester.py
 ```
 
 **Unix (bash):**
 ```bash
 cd python/ingester
-python -m ingester.ingester
+python ingester.py
+```
+
+**Cron example (every 5 minutes):**
+```cron
+*/5 * * * * cd /app/python/ingester && python ingester.py
 ```
 
 **What it does:**
@@ -87,6 +94,12 @@ python -m ingester.ingester
 4. Chunks the Markdown using `MarkdownTextSplitter`
 5. Generates embeddings via Gemini
 6. Stores vectors in the MongoDB vector collection
+
+## MongoDB
+
+The scraper writes `PdfInfo` + `Job` records in a single transaction. **MongoDB must be configured as a replica set** (even single-node) for transactions to work — standalone instances do not support them.
+
+See [CLAUDE.md](CLAUDE.md) for the full data model.
 
 ## Configuration
 

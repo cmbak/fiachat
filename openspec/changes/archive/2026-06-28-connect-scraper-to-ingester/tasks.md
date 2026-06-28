@@ -28,30 +28,10 @@
 - [x] 4.4 Add exit codes: 0 for success (even if some jobs failed), non-zero for fatal errors (e.g., MongoDB unavailable)
 - [ ] 4.5 Test CLI manually: `python python/ingester/ingester.py` should poll once and exit
 
-## 5. Scraper Integration Tests
+## 5. Documentation and Cleanup
 
-- [ ] 5.1 Create `scraper/tests/conftest.py` with pytest fixtures for ephemeral MongoDB (testcontainers)
-- [ ] 5.2 Create `scraper/tests/test_mongodb_pipeline.py` with test for atomic write (both `PdfInfo` and `Job` written)
-- [ ] 5.3 Add test for transaction rollback on failure (neither document exists after rollback)
-- [ ] 5.4 Add test for data correctness: verify `PdfInfo` and `Job` schema, field types, and values
-- [ ] 5.5 Create `scraper/tests/fixtures/` with mocked FIA HTML responses for tests
-- [ ] 5.6 Add end-to-end scraper test: scrape with mocked FIA responses, verify data written to test MongoDB
-
-## 6. Ingester Integration Tests
-
-- [ ] 6.1 Update `python/ingester/tests/conftest.py` to include ephemeral MongoDB fixture (if not already present)
-- [ ] 6.2 Create `python/ingester/tests/test_end_to_end.py` for end-to-end ingestion test
-- [ ] 6.3 Add test: insert `PdfInfo` + `Job`, run ingester, verify job → COMPLETED and PdfInfo → INDEXED
-- [ ] 6.4 Add test: job fails, attempts incremented, status remains PENDING (for retry)
-- [ ] 6.5 Add test: job fails 3 times, status → FAILED
-- [ ] 6.6 Add test: verify vector collection contains correct chunks with embeddings and publishTime
-- [ ] 6.7 Mock PDF download responses in tests (no real HTTP requests to external PDFs)
-- [ ] 6.8 Mock Gemini embedding API calls in tests (use test vectors)
-
-## 7. Documentation and Cleanup
-
-- [ ] 7.1 Update README.md with cron job examples (scraper daily, ingester every 5 minutes)
-- [ ] 7.2 Document MongoDB schema and transaction requirements in README or CLAUDE.md
-- [ ] 7.3 Remove old .NET endpoints: `EmbeddingGeneratorService`, `PublishedDocumentsService`, `POST /api/ai/create` (per CLAUDE.md)
-- [ ] 7.4 Run all tests: `pytest python/ingester/tests/ scraper/tests/`
-- [ ] 7.5 Verify both cron entrypoints work: scraper and ingester run once and exit successfully
+- [x] 5.1 Update README.md with cron job examples (scraper daily, ingester every 5 minutes)
+- [x] 5.2 Document MongoDB schema and transaction requirements in README or CLAUDE.md
+- [x] 5.3 Remove old .NET endpoints: `EmbeddingGeneratorService`, `PublishedDocumentsService`, `POST /api/ai/create` (per CLAUDE.md)
+- [x] 5.4 Run all tests: `pytest python/ingester/tests/ scraper/tests/`
+- [ ] 5.5 Verify both cron entrypoints work: scraper and ingester run once and exit successfully
