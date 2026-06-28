@@ -52,8 +52,6 @@ app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
-// app.MapControllers();
-
 app.MapPost("/query", async ([FromBody] Query query, [FromServices] IAIService aiService, [FromServices] IQuestionService questionService ) =>
 {
     app.Logger.LogInformation($"Query received: {query.Question}");
