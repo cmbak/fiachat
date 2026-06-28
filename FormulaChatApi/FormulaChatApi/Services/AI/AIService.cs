@@ -14,13 +14,15 @@ public class AiService(IEmbeddingClient embeddingClient, IChunkService chunkServ
         var questionEmbedding = await embeddingClient.GenerateQuestionEmbeddingAsync(question);
         var retrievedDocs = await chunkService.PerformVectorQueryAsync(questionEmbedding);
 
-        if (retrievedDocs == null || retrievedDocs.Count == 0)
+        if (retrievedDocs == null)
         {
-            return "There is no historical precedence for that."; // TODO hyrbid knowledge
+            throw new Exception($"Error performing vector query: {nameof(retrievedDocs)} is null"); // TODO change type
         }
         
         var retrievedDocsText = GetTextFromDocs(retrievedDocs);
-        var response = await embeddingClient.GenerateAnswerAsync(question, retrievedDocsText);
+        var response = await embeddingClient.GenerateAnswerAsync(question, retrievedDocsText, retrievedDocs.Count > 0);
+        
+        // TODO hybrid knowledge
         
         return response ?? throw new ApplicationException("No response from AI client");
     }

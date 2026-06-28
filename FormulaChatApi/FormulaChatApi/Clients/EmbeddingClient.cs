@@ -40,24 +40,41 @@ public class EmbeddingClient(IHttpClientFactory httpClientFactory, ILogger<Embed
         return content?.Embedding.Values.ToArray() ?? throw new InvalidOperationException("Response content is empty");
     }
     
-    public async Task<string?> GenerateAnswerAsync(string question, string context)
+    public async Task<string?> GenerateAnswerAsync(string question, string context, bool docFound)
     {
-        await using var client = new Client(apiKey: geminiConfiguration.Value.ApiKey);
+        try
+        {
+            await using var client = new Client(apiKey: geminiConfiguration.Value.ApiKey);
 
-        var prompt = $"""
-                      You are an unbiased database of historical F1 stewarding decisions.
-                      Answer the following question based on the given context without making up anything.
-                      Context: {context}
-                      Question: {question}
-                      """;
-        
-        var requestPayload = new { Model = "gemini-3-flash", Contents = prompt };
-        var requestJson = JsonSerializer.Serialize(requestPayload, new JsonSerializerOptions { WriteIndented = false });
+            var prompt = $"""
+                          You are an unbiased provider of historical F1 stewarding decisions.
+                          Answer the following question, giving the most weighting to the given context in your response.
+                          If no relevant FIA documents have been found, prefix the answer with a short disclaimer.
+                          If no relevant FIA documents have been found, then search the web and other sources for an answer.
+                          You must provide some form of answer, excluding any disclaimer.
+                          Context: {context}
+                          Question: {question}
+                          Relevant FIA Decision documents found in database: {docFound}
+                          """;
 
-        var response = await client.Models.GenerateContentAsync(
-            model: "gemini-3-flash", contents: prompt
-        );
-        
-        return response.Candidates?[0].Content?.Parts?[0].Text;
+            var response = await client.Models.GenerateContentAsync(
+                model: "gemini-2.5-flash", contents: prompt
+            ); // TODO model config? e.g. gemini-3.5-flash
+
+            // TODO error handling
+
+            logger.LogInformation("Finished generating response to question");
+
+            logger.LogInformation(response.ToString());
+            logger.LogInformation("that was repsonse");
+
+            return response.Candidates?[0].Content?.Parts?[0].Text;
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e.ToString());
+            logger.LogInformation("uh oh errror");
+            return null;
+        }
     }
 }

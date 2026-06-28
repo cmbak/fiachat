@@ -22,7 +22,7 @@ public class QuestionRepository : IQuestionRepository
 
     public async Task<QuestionAndAnswer?> GetByIdAsync(string id)
     {
-        var filter = Builders<QuestionAndAnswer>.Filter.Eq(q => q.Id, id);
+        var filter = Builders<QuestionAndAnswer>.Filter.Eq(q => q.Id.ToString(), id);
         return await GetCollection().Find(filter).FirstOrDefaultAsync();
     }
 
