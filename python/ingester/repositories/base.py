@@ -1,5 +1,7 @@
 from typing import Any, Dict, Generic, List, Optional, TypeVar
 
+from beanie import PydanticObjectId
+
 T = TypeVar('T')
 
 
@@ -11,7 +13,7 @@ class BaseRepository(Generic[T]):
         self.db = db
         self.model: type[T] = None
 
-    async def get(self, id: str) -> Optional[T]:
+    async def get(self, id: PydanticObjectId) -> Optional[T]:
         """Fetch a document by ID using Beanie."""
         return await self.model.get(id)
 

@@ -1,6 +1,9 @@
 import sys
 import os
 import argparse
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Ensure the scraper package is importable when this script is run directly
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
