@@ -9,6 +9,8 @@ public class ChunkRepository : IChunkRepository
 {
     private readonly IMongoDatabase _database;
     private readonly string _collectionName;
+    private const int SearchLimit = 5;
+    private const int SearchCandidates = 10;
 
     public ChunkRepository(IOptions<RagDbSettings> ragDbSettings)
     {
@@ -22,17 +24,15 @@ public class ChunkRepository : IChunkRepository
 
     public async Task<List<Chunk>?> PerformVectorQueryAsync(float[] vector)
     {
-        var limit = 5;
-        
         var vectorSearchOptions = new VectorSearchOptions<Chunk>
         {
             IndexName = "vector_index",
-            NumberOfCandidates = 10
+            NumberOfCandidates = SearchCandidates
         };
 
         return await GetCollection()
             .Aggregate()
-            .VectorSearch(v => v.Embedding, vector, limit, vectorSearchOptions)
+            .VectorSearch(v => v.Embedding, vector, SearchLimit, vectorSearchOptions)
             .ToListAsync();
     }
 

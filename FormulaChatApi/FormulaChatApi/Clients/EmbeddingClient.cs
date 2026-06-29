@@ -26,7 +26,7 @@ public class EmbeddingClient(IHttpClientFactory httpClientFactory, ILogger<Embed
 
         var requestContent = new Content([new Part(prompt)]);
         
-        var request = new EmbeddingRequest(requestContent, 768); // TODO from settings
+        var request = new EmbeddingRequest(requestContent, OutputDimensionality);
         
         var requestJson = JsonSerializer.Serialize(request, new JsonSerializerOptions { WriteIndented = false });
         logger.LogInformation("Sending question embedding request to {Uri}: {RequestJson}", uri, requestJson);
@@ -44,17 +44,6 @@ public class EmbeddingClient(IHttpClientFactory httpClientFactory, ILogger<Embed
     
     public async Task<string?> GenerateAnswerAsync(string question, string context, bool docFound)
     {
-        var pipeline = new ResiliencePipelineBuilder()
-            .AddRetry(new RetryStrategyOptions
-            {
-                ShouldHandle = new PredicateBuilder().Handle<ServerError>(),
-                BackoffType = DelayBackoffType.Exponential,
-                UseJitter = true,
-                MaxRetryAttempts = 3,
-                Delay = TimeSpan.FromSeconds(5),
-            })
-            .Build();
-        
         try
         {
             await using var client = new Client(apiKey: geminiConfiguration.Value.ApiKey);
@@ -70,21 +59,27 @@ public class EmbeddingClient(IHttpClientFactory httpClientFactory, ILogger<Embed
                           Relevant FIA Decision documents found in database: {docFound}
                           """;
 
-            var response = await pipeline.ExecuteAsync(async _ => await client.Models.GenerateContentAsync(
+            var response = await Pipeline.ExecuteAsync(async _ => await client.Models.GenerateContentAsync(
                 model: "gemini-3.5-flash", contents: prompt
             )); // TODO model config? e.g. gemini-3.5-flash
-            
-            logger.LogInformation("Finished generating response to question");
-
-            logger.LogInformation(response.ToString());
-            logger.LogInformation("that was repsonse");
 
             return response.Candidates?[0].Content?.Parts?[0].Text;
         }
         catch (Exception e)
         {
             logger.LogError(e.ToString());
-            throw new Exception(e.Message);
+            throw;
         }
     }
+    
+    private static readonly ResiliencePipeline Pipeline = new ResiliencePipelineBuilder()
+        .AddRetry(new RetryStrategyOptions
+        {
+            ShouldHandle = new PredicateBuilder().Handle<ServerError>(),
+            BackoffType = DelayBackoffType.Exponential,
+            UseJitter = true,
+            MaxRetryAttempts = 3,
+            Delay = TimeSpan.FromSeconds(5),
+        })
+        .Build();
 }

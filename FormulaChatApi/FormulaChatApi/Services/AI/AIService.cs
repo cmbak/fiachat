@@ -1,9 +1,6 @@
 ﻿using FormulaChatApi.Clients;
 using FormulaChatApi.Models;
 using FormulaChatApi.Services.ChunkService;
-using Google.GenAI;
-using Polly;
-using Polly.Retry;
 
 namespace FormulaChatApi.Services.AI;
 

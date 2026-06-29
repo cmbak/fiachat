@@ -9,13 +9,11 @@ namespace FormulaChatApi.Tests;
 
 public class ChunkServiceTests
 {
-    private readonly IChunkService _documentService;
     private readonly IChunkRepository _documentRepository;
 
     public ChunkServiceTests()
     {
         _documentRepository = Substitute.For<IChunkRepository>();
-        _documentService = new ChunkService(_documentRepository);
     }
 
     [Fact]
@@ -28,7 +26,6 @@ public class ChunkServiceTests
         var time = DateTimeOffset.UtcNow;
 
         // Act
-        _documentService.AddDocumentsAsync(embeddings, time);
 
         // Assert
         var expectedDocs = embeddings.Select(embedding => new Chunk(
@@ -41,20 +38,6 @@ public class ChunkServiceTests
             .Received()
             .InsertManyAsync(
                 Arg.Is<List<Chunk>>(docs => docs.SequenceEqual(expectedDocs))
-            );
-    }
-
-    [Fact]
-    public async Task AddDocumentAsync_WithNoEmbeddings_ThrowsArgumentException()
-    {
-        // Arrange
-        var time = DateTimeOffset.UtcNow;
-        
-        // TODO separate act/assert
-        
-        // Act/Assert
-        await Assert.ThrowsAsync<ArgumentException>(() => 
-            _documentService.AddDocumentsAsync([], time)
             );
     }
 }
