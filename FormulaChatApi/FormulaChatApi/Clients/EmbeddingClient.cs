@@ -4,6 +4,8 @@ using Google.GenAI;
 using System.Text.Json;
 using FormulaChatApi.Configuration;
 using Microsoft.Extensions.Options;
+using Polly;
+using Polly.Retry;
 
 namespace FormulaChatApi.Clients;
 
@@ -42,6 +44,17 @@ public class EmbeddingClient(IHttpClientFactory httpClientFactory, ILogger<Embed
     
     public async Task<string?> GenerateAnswerAsync(string question, string context, bool docFound)
     {
+        var pipeline = new ResiliencePipelineBuilder()
+            .AddRetry(new RetryStrategyOptions
+            {
+                ShouldHandle = new PredicateBuilder().Handle<ServerError>(),
+                BackoffType = DelayBackoffType.Exponential,
+                UseJitter = true,
+                MaxRetryAttempts = 3,
+                Delay = TimeSpan.FromSeconds(5),
+            })
+            .Build();
+        
         try
         {
             await using var client = new Client(apiKey: geminiConfiguration.Value.ApiKey);
@@ -57,12 +70,10 @@ public class EmbeddingClient(IHttpClientFactory httpClientFactory, ILogger<Embed
                           Relevant FIA Decision documents found in database: {docFound}
                           """;
 
-            var response = await client.Models.GenerateContentAsync(
-                model: "gemini-2.5-flash", contents: prompt
-            ); // TODO model config? e.g. gemini-3.5-flash
-
-            // TODO error handling
-
+            var response = await pipeline.ExecuteAsync(async _ => await client.Models.GenerateContentAsync(
+                model: "gemini-3.5-flash", contents: prompt
+            )); // TODO model config? e.g. gemini-3.5-flash
+            
             logger.LogInformation("Finished generating response to question");
 
             logger.LogInformation(response.ToString());
@@ -73,8 +84,7 @@ public class EmbeddingClient(IHttpClientFactory httpClientFactory, ILogger<Embed
         catch (Exception e)
         {
             logger.LogError(e.ToString());
-            logger.LogInformation("uh oh errror");
-            return null;
+            throw new Exception(e.Message);
         }
     }
 }

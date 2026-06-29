@@ -1,6 +1,7 @@
 ﻿using FormulaChatApi.Configuration;
 using FormulaChatApi.Models;
 using Microsoft.Extensions.Options;
+using MongoDB.Bson;
 using MongoDB.Driver;
 
 namespace FormulaChatApi.Services.QuestionRepository;
@@ -22,7 +23,12 @@ public class QuestionRepository : IQuestionRepository
 
     public async Task<QuestionAndAnswer?> GetByIdAsync(string id)
     {
-        var filter = Builders<QuestionAndAnswer>.Filter.Eq(q => q.Id.ToString(), id);
+        if (!ObjectId.TryParse(id, out var objectId))
+        {
+            throw new ArgumentException($"Invalid id: {id}");
+        }
+        
+        var filter = Builders<QuestionAndAnswer>.Filter.Eq(q => q.Id, objectId);
         return await GetCollection().Find(filter).FirstOrDefaultAsync();
     }
 

@@ -1,6 +1,9 @@
 ﻿using FormulaChatApi.Clients;
 using FormulaChatApi.Models;
 using FormulaChatApi.Services.ChunkService;
+using Google.GenAI;
+using Polly;
+using Polly.Retry;
 
 namespace FormulaChatApi.Services.AI;
 
@@ -20,9 +23,10 @@ public class AiService(IEmbeddingClient embeddingClient, IChunkService chunkServ
         }
         
         var retrievedDocsText = GetTextFromDocs(retrievedDocs);
-        var response = await embeddingClient.GenerateAnswerAsync(question, retrievedDocsText, retrievedDocs.Count > 0);
-        
+
         // TODO hybrid knowledge
+        
+        var response = await embeddingClient.GenerateAnswerAsync(question, retrievedDocsText, retrievedDocs.Count > 0);
         
         return response ?? throw new ApplicationException("No response from AI client");
     }

@@ -1,3 +1,4 @@
+using System.Net;
 using FormulaChatApi.Clients;
 using FormulaChatApi.Configuration;
 using FormulaChatApi.Models;
@@ -7,7 +8,9 @@ using FormulaChatApi.Services.ChunkService;
 using FormulaChatApi.Services.QuestionRepository;
 using FormulaChatApi.Services.QuestionService;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Options;
+using Polly;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,12 +37,27 @@ builder.Services.AddSingleton<IQuestionService, QuestionService>();
 
 
 builder.Services.AddHttpClient("EmbeddingClient", httpClient =>
-{
-    httpClient.BaseAddress =
-        new Uri("https://generativelanguage.googleapis.com/v1beta/models/");
+    {
+        httpClient.BaseAddress =
+            new Uri("https://generativelanguage.googleapis.com/v1beta/models/");
 
-    httpClient.DefaultRequestHeaders.Add("x-goog-api-key", builder.Configuration["Gemini:ApiKey"]);
-});
+        httpClient.DefaultRequestHeaders.Add("x-goog-api-key", builder.Configuration["Gemini:ApiKey"]);
+    })
+    .SetHandlerLifetime(TimeSpan.FromMinutes(5))
+    .AddResilienceHandler("gemini-retry", pipelineBuilder =>
+        pipelineBuilder.AddRetry(new HttpRetryStrategyOptions 
+            {
+                BackoffType = DelayBackoffType.Exponential,
+                MaxRetryAttempts = 3,
+                UseJitter = true,
+                ShouldHandle = args => args.Outcome switch
+                {
+                    { Result.StatusCode: HttpStatusCode.TooManyRequests } => PredicateResult.True(),
+                    { Result.StatusCode: HttpStatusCode.ServiceUnavailable } => PredicateResult.True(),
+                    _ => PredicateResult.False()
+                }
+            }
+        ));
 
 // builder.Services.AddHostedService<VectorDbInitialiserService>();
 
@@ -69,8 +87,8 @@ app.MapPost("/query", async ([FromBody] Query query, [FromServices] IAiService a
     
     var answer = await aiService.GenerateAnswerAsync(query.Question);
     await questionService.InsertQuestionAsync(query.Question, answer);
-    
-    return Results.Created($"/questions/{query.Question}", answer);
+   
+    return Results.Ok(answer);
 });
 
 app.Run();
