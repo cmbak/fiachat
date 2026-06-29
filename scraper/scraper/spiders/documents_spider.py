@@ -95,6 +95,6 @@ class DocumentsSpider(scrapy.Spider):
             self.logger.info(f"Skipping missing published time for: {abs_url}")
             return None
 
-        title = DocumentLinkExtractor.extract_title_from_document(doc_element, doc_type)
+        title = DocumentLinkExtractor.extract_title_from_document(doc_element)
 
         return ScrapedPdfItem(url=abs_url, title=title, publish_date=pub_time)

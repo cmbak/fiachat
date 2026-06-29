@@ -19,7 +19,7 @@ class MongoPipeline:
     def open_spider(self, spider) -> None:
         """Open MongoDB connection when spider starts."""
         self.client = MongoClient(self.mongo_uri)
-        self.db = self.client.get_default_database()
+        self.db = self.client.get_database("Rag")
 
     def close_spider(self, spider) -> None:
         """Close MongoDB connection when spider closes."""

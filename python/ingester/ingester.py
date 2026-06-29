@@ -1,6 +1,9 @@
 import asyncio
 import logging
 import sys
+from dotenv import load_dotenv
+
+load_dotenv()
 from datetime import datetime
 from typing import NamedTuple
 from pymongo import AsyncMongoClient

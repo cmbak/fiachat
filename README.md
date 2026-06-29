@@ -40,23 +40,42 @@ Frontend runs on `http://localhost:4200`
 
 ## Python Pipeline
 
+Both Python services share a single virtual environment at the repo root.
+
+**Setup (once):**
+
+```powershell
+# Windows
+python -m venv venv
+.\venv\Scripts\activate
+pip install -r python/ingester/requirements.txt
+pip install -r scraper/requirements.txt
+```
+
+```bash
+# Unix
+python -m venv venv
+source venv/bin/activate
+pip install -r python/ingester/requirements.txt
+pip install -r scraper/requirements.txt
+```
+
 ### Scraper (Cron Job)
 
 Scrapes the FIA website for new published documents and writes them to MongoDB atomically (`PdfInfo` + `Job` in a single transaction).
 
-Requires `MONGO_URI` environment variable.
+Copy `scraper/.env.example` to `scraper/.env` and set `MONGO_URI`, or pass it inline.
 
 **Windows (PowerShell):**
 ```powershell
 cd scraper
-$env:MONGO_URI = "mongodb+srv://..."
 python cli.py run
 ```
 
 **Unix (bash):**
 ```bash
 cd scraper
-MONGO_URI="mongodb+srv://..." python cli.py run
+python cli.py run
 ```
 
 **Cron example (daily at midnight UTC):**
@@ -68,7 +87,7 @@ MONGO_URI="mongodb+srv://..." python cli.py run
 
 Processes pending jobs: downloads PDFs, chunks them, generates embeddings, and stores vectors in MongoDB.
 
-Requires `MONGO_URI`, `MONGO_DB_NAME`, `MONGO_VECTOR_COLLECTION`, and `GEMINI_API_KEY` environment variables.
+Copy `python/ingester/.env.example` to `python/ingester/.env` and fill in the values.
 
 **Windows (PowerShell):**
 ```powershell
@@ -92,7 +111,7 @@ python ingester.py
 2. Downloads the PDF from the `PdfInfo` URL
 3. Converts PDF to Markdown
 4. Chunks the Markdown using `MarkdownTextSplitter`
-5. Generates embeddings via Gemini
+5. Generates embeddings via Gemini (`gemini-embedding-2`, 768 dimensions)
 6. Stores vectors in the MongoDB vector collection
 
 ## MongoDB
@@ -158,6 +177,13 @@ dotnet test --filter "FullyQualifiedName~VectorServiceTests"
 
 # Run a specific test method
 dotnet test --filter "FullyQualifiedName~AddDocumentAsync_WithNoEmbeddings_ThrowsArgumentException"
+```
+
+**Python (ingester):**
+
+```bash
+cd python/ingester
+pytest
 ```
 
 **Frontend:**

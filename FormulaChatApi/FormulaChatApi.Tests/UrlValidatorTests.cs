@@ -1,6 +1,6 @@
 ﻿using FluentAssertions;
 using FormulaChatApi.Services;
-using FormulaChatApi.Services.Interfaces;
+using FormulaChatApi.Services.UrlValidation;
 
 namespace FormulaChatApi.Tests;
 

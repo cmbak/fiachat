@@ -1,11 +1,14 @@
 from datetime import datetime, timedelta, timezone
 from typing import List
 
-from beanie.operators import Set
+from beanie import PydanticObjectId
+
 from models.job import Job
 from models.job_status import JobStatus
 from repositories.job_repository import JobRepository
 
+# TODO eval repo-service pattern
+# TODO retries?
 
 class JobService:
     """Domain service for Job operations."""
@@ -16,28 +19,30 @@ class JobService:
 
     async def find_eligible_pending_jobs(self) -> List[Job]:
         """Return all pending jobs whose retry_after time has passed."""
-        return await self._job_repo.find(
-            (Job.status == JobStatus.PENDING) & (Job.retry_after <= datetime.now(timezone.utc))
-        )
+        return await Job.find(Job.status == JobStatus.PENDING).to_list()
 
-    async def mark_processing(self, job_id: str) -> None:
+        # return await self._job_repo.find(Job.attempts == 0)
+            # (Job.status == JobStatus.PENDING) and (Job.retry_after <= datetime.now(timezone.utc))
+        # )
+
+    async def mark_processing(self, job_id: PydanticObjectId) -> None:
         """Update a job's status to PROCESSING."""
         job = await Job.get(job_id)
         await job.set({Job.status: JobStatus.PROCESSING})
 
-    async def mark_completed(self, job_id: str) -> None:
+    async def mark_completed(self, job_id: PydanticObjectId) -> None:
         """Update a job's status to COMPLETED."""
         job = await Job.get(job_id)
         await job.set({Job.status: JobStatus.COMPLETED})
 
-    async def mark_failed(self, job_id: str) -> None:
+    async def mark_failed(self, job_id: PydanticObjectId) -> None:
         """Increment attempts and update a job's status to FAILED."""
         job = await Job.get(job_id)
         await job.set({Job.status: JobStatus.FAILED, Job.attempts: job.attempts + 1})
 
-    async def mark_pending_with_retry(self, job_id: str) -> None:
+    async def mark_pending_with_retry(self, job_id: PydanticObjectId) -> None:
         """Increment attempts and reset a job to PENDING with exponential backoff retry time."""
         job = await Job.get(job_id)
         new_attempts = job.attempts + 1
-        retry_after = datetime.now(timezone.utc) + timedelta(seconds=2 ** new_attempts)
-        await job.set({Job.status: JobStatus.PENDING, Job.attempts: new_attempts, Job.retry_after: retry_after})
+        # retry_after = datetime.now(timezone.utc) + timedelta(seconds=2 ** new_attempts)
+        await job.set({Job.status: JobStatus.PENDING, Job.attempts: new_attempts})

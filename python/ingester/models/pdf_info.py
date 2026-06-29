@@ -6,3 +6,6 @@ class PdfInfo(Document):
   title: str
   publish_date: str
   status: PdfInfoStatus
+
+  class Settings:
+    name = 'pdf_info'

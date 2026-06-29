@@ -18,6 +18,32 @@ FIA Chat is a RAG-powered chatbot for querying historical F1 steward decisions. 
 
 ## Commands
 
+### Python (shared venv)
+
+A single virtual environment at the repo root is shared by both the scraper and the ingester.
+
+```powershell
+# Create and activate (Windows)
+python -m venv venv
+.\venv\Scripts\activate
+
+# Install deps
+pip install -r python/ingester/requirements.txt
+pip install -r scraper/requirements.txt
+
+# Run ingester (copy python/ingester/.env.example → .env first)
+cd python/ingester
+python ingester.py
+
+# Run ingester tests
+cd python/ingester
+pytest
+
+# Run scraper (copy scraper/.env.example → .env first)
+cd scraper
+python cli.py run
+```
+
 ### Backend (FormulaChatApi)
 
 ```powershell
@@ -78,31 +104,32 @@ The vector collection (name configured via `RagDbSettings:VectorCollectionName`)
 
 Intended flow: scrape the FIA website for new published documents, insert a `PdfInfo` record and a corresponding `Job` record (status `pending`) into MongoDB for each new document.
 
-### Python worker (`python/ingester/ingester.py`)
+### Python worker (`python/ingester/`)
 
-`Ingester.poll_pending_jobs()` finds all `Job` docs with status `pending`, marks each `processing`, loads the linked `PdfInfo`, then calls `ingest()`:
+`IngestionService.poll_and_process()` finds all eligible `Job` docs with status `pending`, then delegates each to `_process_job()`, which marks the job `processing`, loads the linked `PdfInfo`, calls `Ingester.ingest()`, and marks the job/document `completed` or retries/fails on error (max 3 attempts).
+
+`Ingester.ingest()` (in `ingester.py`):
 
 1. Downloads the PDF from `PdfInfo.url` via httpx
 2. Converts to Markdown with pymupdf4llm
-3. Splits into chunks with `MarkdownTextSplitter` (langchain)
-4. **TODO**: generate embeddings and store in the vector collection
+3. Splits into chunks with `MarkdownTextSplitter` (langchain, 1000 chars / 200 overlap)
+4. Generates embeddings via `GeminiClient.embed_chunks()` — batch `embedContent` call to `gemini-embedding-2` at 768 dimensions, task type `RETRIEVAL_DOCUMENT`
+5. Stores `{text, embedding, publishTime}` documents in the vector collection
 
-Uses [Beanie](https://beanie-odm.dev/) as the async MongoDB ODM.
+`GeminiClient` (`gemini_client.py`) wraps the `google-genai` SDK. Uses [Beanie](https://beanie-odm.dev/) as the async MongoDB ODM.
 
 ### .NET API (query path only)
 
-`POST /api/ai/query` receives a `Query` with a `Question` string.
+`POST /query` receives a `Query` with a `Question` string (minimal API, no controller prefix).
 
-1. `AIService.GenerateAnswerAsync`:
-   - Embeds the question via `GeminiClient.GenerateQuestionEmbeddingAsync` — single `embedContent` call to `gemini-embedding-2` at 768 dimensions
-   - Runs a `$vectorSearch` aggregation against MongoDB (exact search, top 5 docs, cosine similarity)
+1. `AiService.GenerateAnswerAsync`:
+   - Embeds the question via `EmbeddingClient.GenerateQuestionEmbeddingAsync` — single `embedContent` call to `gemini-embedding-2` at 768 dimensions
+   - Retrieves top chunks via `ChunkService.PerformVectorQueryAsync` — `$vectorSearch` aggregation against MongoDB (cosine similarity)
    - Concatenates retrieved chunk text as context
-   - Calls `GeminiClient.GenerateAnswerAsync` — LLM call to `gemini-3-flash` with an F1 steward system prompt
+   - Calls `EmbeddingClient.GenerateAnswerAsync` — LLM call to `gemini-2.0-flash` with an F1 steward system prompt
 2. The Q&A pair is saved via `QuestionService` → `QuestionRepository`
 
-On startup, `VectorDbInitialiserService` (hosted service) creates and polls for a MongoDB Atlas `vector_index` (cosine, 1024 dimensions) to be ready. This will error if the index already exists — expected on subsequent restarts (currently not handled).
-
-The `POST /api/ai/create` endpoint and the `PublishedDocumentsService` / `EmbeddingGeneratorService` classes in .NET are superseded by the Python pipeline and should be removed.
+`VectorDbInitialiserService` exists but is disabled (commented out in `Program.cs`). The vector index must be created manually in MongoDB Atlas.
 
 ### Frontend
 

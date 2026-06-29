@@ -17,9 +17,14 @@ class IngestionService:
     async def poll_and_process(self, ingester) -> tuple[int, int]:
         """Poll for eligible pending jobs and process each one. Returns (completed, failed) counts."""
         jobs = await self.job_service.find_eligible_pending_jobs()
+
+        logger.info(f"Found {len(jobs)} eligible jobs")
+
         completed = 0
         failed = 0
-        for job in jobs:
+
+        for (count, job) in enumerate(jobs):
+            logger.info(f"Processing job {count+1}")
             success = await self._process_job(job, ingester)
             if success:
                 completed += 1
@@ -29,7 +34,6 @@ class IngestionService:
 
     async def _process_job(self, job, ingester) -> bool:
         """Process a single job. Returns True on success, False on failure."""
-        logger.info(f"Processing job {job.id}")
         try:
             await self.job_service.mark_processing(job.id)
 
@@ -38,12 +42,11 @@ class IngestionService:
             if pdf_info is None:
                 raise DocumentNotFound(f"PDF Info with id {job.document_id} not found")
 
-            logger.info(f"Processing job {job.id}: {pdf_info.url}")
             await ingester.ingest(pdf_info)
 
             await self.job_service.mark_completed(job.id)
             await self.pdf_info_service.mark_indexed(pdf_info.id)
-            logger.info(f"Job {job.id} completed successfully")
+            
             return True
         except Exception as e:
             logger.error(f"Job {job.id} failed: {e}")
