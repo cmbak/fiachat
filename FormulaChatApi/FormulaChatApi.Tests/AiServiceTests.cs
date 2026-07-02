@@ -31,14 +31,15 @@ public class AiServiceTests
     {
         // Arrange
         var question = "Who was penalised at Monza 2023?";
+        var answer = "Carlos Sainz received a penalty.";
         var chunks = new List<Chunk> { new("Carlos Sainz was penalised.", DefaultEmbedding, DateTimeOffset.UtcNow) };
-        StubDependencies(question, chunks, "Carlos Sainz received a penalty.");
+        StubDependencies(question, chunks, answer);
 
         // Act
         var result = await _sut.GenerateAnswerAsync(question);
 
         // Assert
-        result.Should().Be("Carlos Sainz received a penalty.");
+        result.Should().Be(answer);
     }
 
     [Fact]
@@ -75,15 +76,16 @@ public class AiServiceTests
     {
         // Arrange
         var question = "Any question";
+        var answer = "An answer.";
         var chunks = new List<Chunk> { new("Some text.", DefaultEmbedding, DateTimeOffset.UtcNow) };
-        StubDependencies(question, chunks);
+        StubDependencies(question, chunks, answer);
 
         // Act
         var result = await _sut.GenerateAnswerAsync(question);
 
         // Assert
         await _answerClient.Received(1).GenerateAnswerAsync(question, Arg.Any<string>(), true);
-        result.Should().Be("An answer.");
+        result.Should().Be(answer);
     }
 
     [Fact]
@@ -91,14 +93,15 @@ public class AiServiceTests
     {
         // Arrange
         var question = "Any question";
-        StubDependencies(question, []);
+        var answer = "An answer.";
+        StubDependencies(question, [], answer);
 
         // Act
         var result = await _sut.GenerateAnswerAsync(question);
 
         // Assert
         await _answerClient.Received(1).GenerateAnswerAsync(question, Arg.Any<string>(), false);
-        result.Should().Be("An answer.");
+        result.Should().Be(answer);
     }
 
     private void StubDependencies(string question, List<Chunk> chunks, string? answer = "An answer.")
