@@ -152,6 +152,10 @@ All Python methods should have a docstring to briefly explain what the method do
 
 Always use type annotations on function parameters and return types (e.g., `def get(self, id: str) -> Document:`).
 
+In C# files, private members must appear after all public members.
+
+Test names that assert an exception is thrown must always include the specific exception type (e.g., `ThrowsInvalidOperationException`, not `ThrowsException`).
+
 ### Test Naming and Structure
 
 Use the `unit_of_work_state_under_test_expected_behaviour` format for test names in snake_case (e.g., `test_get_valid_id_returns_document`, `test_update_invalid_id_raises_attribute_error`). Clear test names eliminate the need for docstrings.

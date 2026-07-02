@@ -12,13 +12,12 @@ public class QuestionServiceTests
 {
     private readonly IQuestionService _questionService;
     private readonly IQuestionRepository _questionRepository;
-    private readonly ILogger<QuestionService> _logger;
 
     public QuestionServiceTests()
     {
         _questionRepository = Substitute.For<IQuestionRepository>();
-        _logger = Substitute.For<ILogger<QuestionService>>();
-        _questionService = new QuestionService(_questionRepository, _logger);
+        var logger = Substitute.For<ILogger<QuestionService>>();
+        _questionService = new QuestionService(_questionRepository, logger);
     }
 
     [Fact]
@@ -62,11 +61,10 @@ public class QuestionServiceTests
         // Arrange
         var fixture = new Fixture();
         var id = "id123";
-        
+
         var questionAndAnswer = new QuestionAndAnswer {
-            Id = id,
-            Question = fixture.Create<string>(), 
-            Answer = fixture.Create<string>(), 
+            Question = fixture.Create<string>(),
+            Answer = fixture.Create<string>(),
             CreatedAt = DateTimeOffset.UtcNow
         };
         
