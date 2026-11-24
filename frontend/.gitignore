@@ -2,9 +2,6 @@
 
 # Compiled output
 /dist
-/tmp
-/out-tsc
-/bazel-out
 
 # Node
 /node_modules
@@ -29,7 +26,6 @@ yarn-error.log
 .history/*
 
 # Miscellaneous
-/.angular/cache
 .sass-cache/
 /connect.lock
 /coverage
@@ -47,4 +43,5 @@ Thumbs.db
 .runtimeconfig.json
 
 # Local environment config (contains secrets)
-/src/environments/environment.ts
+.env.local
+.env.*.local

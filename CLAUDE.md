@@ -8,12 +8,12 @@ FIA Chat is a RAG-powered chatbot for querying historical F1 steward decisions. 
 
 1. **Python scraper (cron job)** — scrapes FIA for new documents, writes `PdfInfo` + `Job` records to MongoDB
 2. **Python worker** — polls MongoDB for pending jobs, downloads and chunks PDFs, generates embeddings, stores vectors in MongoDB Atlas Vector Search
-3. **.NET API + Angular frontend** — handles user queries: embeds the question, retrieves relevant chunks via vector search, generates an answer via Gemini
+3. **.NET API + React frontend** — handles user queries: embeds the question, retrieves relevant chunks via vector search, generates an answer via Gemini
 
 ## Repository Structure
 
 - `FormulaChatApi/` — ASP.NET Core 8.0 Web API (query path only)
-- `frontend/` — Angular 20 SPA with Firebase Auth and Tailwind CSS v4
+- `frontend/` — React 19 SPA (Vite) with Firebase Auth and Tailwind CSS v4
 - `python/ingester/` — Python worker that processes pending ingestion jobs
 
 ## Commands
@@ -67,9 +67,10 @@ dotnet test --filter "FullyQualifiedName~AddDocumentAsync_WithNoEmbeddings_Throw
 ```powershell
 cd frontend
 npm install
-npm start        # ng serve — dev server on http://localhost:4200
-npm test         # vitest
-npm run build    # production build
+npm run dev       # vite — dev server on http://localhost:5173
+npm test          # vitest
+npm run typecheck # tsc --noEmit
+npm run build     # production build
 ```
 
 ## Configuration
@@ -133,7 +134,7 @@ Intended flow: scrape the FIA website for new published documents, insert a `Pdf
 
 ### Frontend
 
-Standalone Angular components. Auth state is managed by `AuthService` (Firebase Google OAuth, `BehaviorSubject<User | null | undefined>`). The `ChatComponent` renders the conversation UI; sending messages (`sendMessage()`) is not yet implemented. The `ModalComponent` and `AuthButtonComponent` handle the auth flow.
+React components under `src/components/`. Auth state is managed by `AuthProvider`/`useAuth` (`src/context/AuthContext.tsx`, Firebase Google OAuth, `user: User | null | undefined`). The `Chat` component renders the conversation UI and sends questions to `POST /query` via `src/api/queryClient.ts`. `Modal` and `AuthButton` handle the auth flow.
 
 ### Test stack
 
