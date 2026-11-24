@@ -8,12 +8,12 @@ FIA Chat is a RAG-powered chatbot for querying historical F1 steward decisions. 
 
 1. **Python scraper (cron job)** — scrapes FIA for new documents, writes `PdfInfo` + `Job` records to MongoDB
 2. **Python worker** — polls MongoDB for pending jobs, downloads and chunks PDFs, generates embeddings, stores vectors in MongoDB Atlas Vector Search
-3. **.NET API + Angular frontend** — handles user queries: embeds the question, retrieves relevant chunks via vector search, generates an answer via Gemini
+3. **.NET API + React frontend** — handles user queries: embeds the question, retrieves relevant chunks via vector search, generates an answer via Gemini
 
 ## Repository Structure
 
 - `FormulaChatApi/` — ASP.NET Core 8.0 Web API (query path only)
-- `frontend/` — Angular 20 SPA with Firebase Auth and Tailwind CSS v4
+- `frontend/` — React 19 SPA (Vite) with Firebase Auth and Tailwind CSS v4
 - `python/ingester/` — Python worker that processes pending ingestion jobs
 
 ## Commands
@@ -67,9 +67,10 @@ dotnet test --filter "FullyQualifiedName~AddDocumentAsync_WithNoEmbeddings_Throw
 ```powershell
 cd frontend
 npm install
-npm start        # ng serve — dev server on http://localhost:4200
-npm test         # vitest
-npm run build    # production build
+npm run dev       # vite — dev server on http://localhost:5173
+npm test          # vitest
+npm run typecheck # tsc --noEmit
+npm run build     # production build
 ```
 
 ## Configuration
@@ -133,7 +134,7 @@ Intended flow: scrape the FIA website for new published documents, insert a `Pdf
 
 ### Frontend
 
-Standalone Angular components. Auth state is managed by `AuthService` (Firebase Google OAuth, `BehaviorSubject<User | null | undefined>`). The `ChatComponent` renders the conversation UI; sending messages (`sendMessage()`) is not yet implemented. The `ModalComponent` and `AuthButtonComponent` handle the auth flow.
+React components under `src/components/`. Auth state is managed by `AuthProvider`/`useAuth` (`src/context/AuthContext.tsx`, Firebase Google OAuth, `user: User | null | undefined`). The `Chat` component renders the conversation UI and sends questions to `POST /query` via `src/api/queryClient.ts`. `Modal` and `AuthButton` handle the auth flow.
 
 ### Test stack
 
@@ -156,9 +157,23 @@ In C# files, private members must appear after all public members.
 
 Test names that assert an exception is thrown must always include the specific exception type (e.g., `ThrowsInvalidOperationException`, not `ThrowsException`).
 
+### TypeScript / React (frontend)
+
+Each component lives in its own folder under `src/components/<kebab-case-name>/`, containing that component's `.tsx`, its colocated `.test.tsx`, and any other component-specific files (e.g. `src/components/auth-button/AuthButton.tsx` + `AuthButton.test.tsx`). Don't add flat `ComponentName.tsx` files directly under `src/components/`.
+
+Don't add an explicit return type annotation to a function when TypeScript already infers it correctly (e.g. a trivial `async function foo(): Promise<void>` or `function bar(): void`) — the Python "always annotate" rule above is Python-specific and doesn't apply here, since TS infers from the function body and the annotation adds no safety, just noise. Annotate only where inference would be wrong, unclear, or part of a public API signature.
+
+Prefer current React/TypeScript idioms over older equivalents still used elsewhere in the ecosystem (e.g. React 19: render a context directly as `<MyContext value={...}>` instead of `<MyContext.Provider value={...}>`).
+
+In tests, factor out setup that's repeated across `it` blocks or across files (e.g. a shared `mockUseAuth(overrides)` helper instead of re-typing the same mock-return object in every test) rather than copy-pasting it.
+
+Before adding a new file, dependency, or test, check it earns its place — several review comments on this project have been "is this needed?" / "is this test necessary?". Prefer the smallest change that covers a real behavior over defensive or exhaustive-by-default additions.
+
 ### Test Naming and Structure
 
-Use the `unit_of_work_state_under_test_expected_behaviour` format for test names in snake_case (e.g., `test_get_valid_id_returns_document`, `test_update_invalid_id_raises_attribute_error`). Clear test names eliminate the need for docstrings.
+**Python**: use the `unit_of_work_state_under_test_expected_behaviour` format for test names in snake_case (e.g., `test_get_valid_id_returns_document`, `test_update_invalid_id_raises_attribute_error`). Clear test names eliminate the need for docstrings.
+
+**TypeScript (vitest/Jest)**: do not use the Python snake_case convention — write `it(...)` descriptions as plain-English sentences (e.g. `it('calls login when clicked in login mode')`, not `it('test_login_mode_click_calls_login')`).
 
 Organize test logic into Arrange/Act/Assert sections with blank lines between them:
 ```python

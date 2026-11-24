@@ -1,38 +1,36 @@
 {
   "name": "frontend",
-  "version": "0.0.0",
-  "scripts": {
-    "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test"
-  },
   "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
   "dependencies": {
-    "@angular/common": "^20.3.17",
-    "@angular/compiler": "^20.3.17",
-    "@angular/core": "^20.3.17",
-    "@angular/fire": "^20.0.1",
-    "@angular/forms": "^20.3.17",
-    "@angular/platform-browser": "^20.3.17",
-    "@angular/platform-browser-dynamic": "^20.3.17",
-    "@angular/router": "^20.3.17",
-    "@tailwindcss/postcss": "^4.2.2",
-    "postcss": "^8.5.8",
-    "rxjs": "~7.8.0",
-    "tailwindcss": "^4.2.2",
-    "tslib": "^2.3.0",
-    "zone.js": "~0.15.0"
+    "axios": "^1.7.9",
+    "firebase": "^11.10.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router-dom": "^7.9.4"
   },
   "devDependencies": {
-    "@angular/build": "^20.3.19",
-    "@angular/cli": "^20.3.19",
-    "@angular/compiler-cli": "^20.3.17",
-    "@types/jasmine": "~5.1.0",
-    "@types/jest": "^30.0.0",
+    "@iconify-json/material-symbols-light": "^1.2.89",
+    "@iconify/tailwind4": "^1.2.3",
+    "@tailwindcss/vite": "^4.2.2",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@vitejs/plugin-react": "^4.3.4",
     "jsdom": "^29.0.2",
+    "tailwindcss": "^4.2.2",
     "typescript": "~5.9.3",
+    "vite": "^6.0.0",
     "vitest": "^3.2.4"
   }
 }
