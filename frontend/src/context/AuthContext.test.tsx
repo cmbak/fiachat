@@ -28,7 +28,7 @@ function emitAuthState(user: User | null): void {
   });
 }
 
-function Probe() {
+function AuthStateView() {
   const { user } = useAuth();
   if (user === undefined) return <span>unknown</span>;
   if (user === null) return <span>signed-out</span>;
@@ -41,11 +41,11 @@ describe('AuthProvider / useAuth', () => {
     vi.clearAllMocks();
   });
 
-  it('test_initial_render_is_unknown_state', () => {
+  it('starts in the unknown state before firebase resolves', () => {
     // Arrange
     render(
       <AuthProvider>
-        <Probe />
+        <AuthStateView />
       </AuthProvider>
     );
 
@@ -53,11 +53,11 @@ describe('AuthProvider / useAuth', () => {
     expect(screen.getByText('unknown')).toBeInTheDocument();
   });
 
-  it('test_firebase_reports_user_updates_to_signed_in', () => {
+  it('updates to signed-in once firebase reports a user', () => {
     // Arrange
     render(
       <AuthProvider>
-        <Probe />
+        <AuthStateView />
       </AuthProvider>
     );
 
@@ -68,11 +68,11 @@ describe('AuthProvider / useAuth', () => {
     expect(screen.getByText('signed-in:abc123')).toBeInTheDocument();
   });
 
-  it('test_firebase_reports_no_user_updates_to_signed_out', () => {
+  it('updates to signed-out when firebase reports no user', () => {
     // Arrange
     render(
       <AuthProvider>
-        <Probe />
+        <AuthStateView />
       </AuthProvider>
     );
 
@@ -83,17 +83,15 @@ describe('AuthProvider / useAuth', () => {
     expect(screen.getByText('signed-out')).toBeInTheDocument();
   });
 
-  it('test_login_popup_cancelled_state_stays_signed_out', async () => {
+  it('stays signed-out when the login popup is cancelled', async () => {
     // Arrange
-    (signInWithPopup as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
-      new Error('popup closed by user')
-    );
+    vi.mocked(signInWithPopup).mockRejectedValueOnce(new Error('popup closed by user'));
     let capturedLogin: (() => Promise<void>) | undefined;
 
     function Capture() {
       const { login } = useAuth();
       capturedLogin = login;
-      return <Probe />;
+      return <AuthStateView />;
     }
 
     render(
@@ -112,7 +110,7 @@ describe('AuthProvider / useAuth', () => {
     expect(screen.getByText('signed-out')).toBeInTheDocument();
   });
 
-  it('test_logout_calls_firebase_sign_out', () => {
+  it('calls firebase sign-out on logout', () => {
     // Arrange
     function Capture() {
       const { logout } = useAuth();
@@ -132,7 +130,7 @@ describe('AuthProvider / useAuth', () => {
     expect(signOut).toHaveBeenCalled();
   });
 
-  it('test_auth_state_change_propagates_to_all_consumers', () => {
+  it('propagates an auth state change to every consumer', () => {
     // Arrange
     function Consumer({ label }: { label: string }) {
       const { user } = useAuth();

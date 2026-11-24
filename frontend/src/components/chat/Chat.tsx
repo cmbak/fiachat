@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { useAuth } from '../context/AuthContext';
-import { Modal } from './Modal';
-import { AuthButton } from './AuthButton';
-import { AuthMode } from '../types/AuthMode';
-import { postQuery } from '../api/queryClient';
+import { useAuth } from '../../context/AuthContext';
+import { Modal } from '../modal/Modal';
+import { AuthButton } from '../auth-button/AuthButton';
+import { AuthMode } from '../../types/AuthMode';
+import { postQuery } from '../../api/queryClient';
 
 interface ChatMessage {
   id: string;
@@ -18,7 +18,7 @@ export function Chat() {
   const [inputText, setInputText] = useState('');
   const [isSending, setIsSending] = useState(false);
 
-  async function sendMessage(): Promise<void> {
+  async function sendMessage() {
     const question = inputText.trim();
     if (!question || isSending) {
       return;
@@ -58,7 +58,7 @@ export function Chat() {
     }
   }
 
-  function handleSubmit(event: FormEvent): void {
+  function handleSubmit(event: FormEvent) {
     event.preventDefault();
     void sendMessage();
   }

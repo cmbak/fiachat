@@ -1,22 +1,18 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { Navbar } from './Navbar';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
+import { mockAuthValue } from '../../test-utils';
 import type { User } from 'firebase/auth';
 
-vi.mock('../context/AuthContext', () => ({
+vi.mock('../../context/AuthContext', () => ({
   useAuth: vi.fn(),
 }));
 
 describe('Navbar', () => {
-  it('test_signed_out_renders_title_and_auth_buttons', () => {
+  it('renders the title and login controls when signed out', () => {
     // Arrange
-    (useAuth as ReturnType<typeof vi.fn>).mockReturnValue({
-      user: null,
-      login: vi.fn(),
-      signup: vi.fn(),
-      logout: vi.fn(),
-    });
+    vi.mocked(useAuth).mockReturnValue(mockAuthValue({ user: null }));
 
     // Act
     render(<Navbar />);
@@ -27,14 +23,9 @@ describe('Navbar', () => {
     expect(screen.getByText('Signup with Google')).toBeInTheDocument();
   });
 
-  it('test_signed_in_renders_sign_out_control', () => {
+  it('renders a sign-out control when signed in', () => {
     // Arrange
-    (useAuth as ReturnType<typeof vi.fn>).mockReturnValue({
-      user: { uid: '1' } as User,
-      login: vi.fn(),
-      signup: vi.fn(),
-      logout: vi.fn(),
-    });
+    vi.mocked(useAuth).mockReturnValue(mockAuthValue({ user: { uid: '1' } as User }));
 
     // Act
     render(<Navbar />);

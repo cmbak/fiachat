@@ -1,6 +1,6 @@
-import { useAuth } from '../context/AuthContext';
-import { AuthButton } from './AuthButton';
-import { AuthMode } from '../types/AuthMode';
+import { useAuth } from '../../context/AuthContext';
+import { AuthButton } from '../auth-button/AuthButton';
+import { AuthMode } from '../../types/AuthMode';
 
 export function Navbar() {
   const { user, logout } = useAuth();

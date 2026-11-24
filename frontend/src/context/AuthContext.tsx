@@ -5,6 +5,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+
 import {
   GoogleAuthProvider,
   onAuthStateChanged,
@@ -14,7 +15,7 @@ import {
 } from 'firebase/auth';
 import { auth } from '../firebase';
 
-interface AuthContextValue {
+export interface AuthContextValue {
   user: User | null | undefined;
   login: () => Promise<void>;
   signup: () => Promise<void>;
@@ -23,7 +24,7 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-async function authenticateWithGoogle(): Promise<void> {
+async function authenticateWithGoogle() {
   auth.useDeviceLanguage();
 
   const provider = new GoogleAuthProvider();
@@ -42,7 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     logout: () => signOut(auth),
   };
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return <AuthContext value={value}>{children}</AuthContext>;
 }
 
 export function useAuth(): AuthContextValue {

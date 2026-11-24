@@ -1,23 +1,20 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { App } from './App';
 import { useAuth } from './context/AuthContext';
+import { mockAuthValue } from './test-utils';
 
 vi.mock('./context/AuthContext', () => ({
   useAuth: vi.fn(),
 }));
 
 describe('App', () => {
-  it('test_root_route_renders_navbar_and_landing_content', () => {
-    // Arrange
-    (useAuth as ReturnType<typeof vi.fn>).mockReturnValue({
-      user: null,
-      login: vi.fn(),
-      signup: vi.fn(),
-      logout: vi.fn(),
-    });
+  beforeEach(() => {
+    vi.mocked(useAuth).mockReturnValue(mockAuthValue());
+  });
 
+  it('renders the navbar and landing content on the root route', () => {
     // Act
     render(
       <MemoryRouter initialEntries={['/']}>
@@ -32,15 +29,7 @@ describe('App', () => {
     ).toBeInTheDocument();
   });
 
-  it('test_chat_route_renders_navbar_and_chat_view', () => {
-    // Arrange
-    (useAuth as ReturnType<typeof vi.fn>).mockReturnValue({
-      user: null,
-      login: vi.fn(),
-      signup: vi.fn(),
-      logout: vi.fn(),
-    });
-
+  it('renders the navbar and chat view on the chat route', () => {
     // Act
     render(
       <MemoryRouter initialEntries={['/chat']}>

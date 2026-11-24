@@ -1,5 +1,5 @@
-import { useAuth } from '../context/AuthContext';
-import { AuthMode } from '../types/AuthMode';
+import { useAuth } from '../../context/AuthContext';
+import { AuthMode } from '../../types/AuthMode';
 
 interface AuthButtonProps {
   mode: AuthMode;

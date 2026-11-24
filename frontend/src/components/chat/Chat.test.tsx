@@ -1,25 +1,21 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Chat } from './Chat';
-import { useAuth } from '../context/AuthContext';
-import { postQuery } from '../api/queryClient';
+import { useAuth } from '../../context/AuthContext';
+import { postQuery } from '../../api/queryClient';
+import { mockAuthValue } from '../../test-utils';
 import type { User } from 'firebase/auth';
 
-vi.mock('../context/AuthContext', () => ({
+vi.mock('../../context/AuthContext', () => ({
   useAuth: vi.fn(),
 }));
 
-vi.mock('../api/queryClient', () => ({
+vi.mock('../../api/queryClient', () => ({
   postQuery: vi.fn(),
 }));
 
 function renderSignedIn() {
-  (useAuth as ReturnType<typeof vi.fn>).mockReturnValue({
-    user: { uid: '1' } as User,
-    login: vi.fn(),
-    signup: vi.fn(),
-    logout: vi.fn(),
-  });
+  vi.mocked(useAuth).mockReturnValue(mockAuthValue({ user: { uid: '1' } as User }));
   return render(<Chat />);
 }
 
@@ -28,7 +24,7 @@ describe('Chat', () => {
     vi.clearAllMocks();
   });
 
-  it('test_submit_empty_input_does_not_send_request_or_add_message', () => {
+  it('does not send a request or add a message when the input is empty', () => {
     // Arrange
     renderSignedIn();
     const button = screen.getByRole('button', { name: 'Send' });
@@ -40,9 +36,9 @@ describe('Chat', () => {
     expect(postQuery).not.toHaveBeenCalled();
   });
 
-  it('test_submit_question_sends_request_and_renders_answer', async () => {
+  it('sends the trimmed question and echoes it immediately', () => {
     // Arrange
-    (postQuery as ReturnType<typeof vi.fn>).mockResolvedValue('The stewards took no action.');
+    vi.mocked(postQuery).mockResolvedValue('The stewards took no action.');
     renderSignedIn();
     const input = screen.getByPlaceholderText('Ask about a stewarding decision...');
     const button = screen.getByRole('button', { name: 'Send' });
@@ -54,15 +50,12 @@ describe('Chat', () => {
     // Assert
     expect(screen.getByText('What happened at Turn 3?')).toBeInTheDocument();
     expect(postQuery).toHaveBeenCalledWith('What happened at Turn 3?');
-    await waitFor(() =>
-      expect(screen.getByText('The stewards took no action.')).toBeInTheDocument()
-    );
   });
 
-  it('test_question_in_flight_shows_loading_indicator_and_disables_input', async () => {
+  it('shows a loading indicator while in flight, then renders the answer', async () => {
     // Arrange
     let resolveAnswer: (value: string) => void = () => {};
-    (postQuery as ReturnType<typeof vi.fn>).mockReturnValue(
+    vi.mocked(postQuery).mockReturnValue(
       new Promise<string>((resolve) => {
         resolveAnswer = resolve;
       })
@@ -86,9 +79,9 @@ describe('Chat', () => {
     );
   });
 
-  it('test_request_fails_shows_error_state_without_crashing', async () => {
+  it('shows an error state when the request fails, without crashing', async () => {
     // Arrange
-    (postQuery as ReturnType<typeof vi.fn>).mockRejectedValue(new Error('network error'));
+    vi.mocked(postQuery).mockRejectedValue(new Error('network error'));
     renderSignedIn();
     const input = screen.getByPlaceholderText('Ask about a stewarding decision...');
     const button = screen.getByRole('button', { name: 'Send' });

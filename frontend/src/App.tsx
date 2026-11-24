@@ -1,21 +1,7 @@
 import { Routes, Route } from 'react-router-dom';
-import { Navbar } from './components/Navbar';
-import { Chat } from './components/Chat';
-
-function Landing() {
-  return (
-    <div className="border-green-400 border-4 flex-1 flex flex-col justify-center text-center">
-      <div>
-        <h1 className="text-3xl">Lorem ipsum dolor sit amet consectetur adipisicing elit</h1>
-        <h2 className="text-lg text-gray-500">Lorem ipsum dolor sit amet</h2>
-      </div>
-      <div className="flex justify-center items-center">
-        <input type="text" className="py-2 bg-gray-700" placeholder="Login to start chatting" disabled />
-        <span className="icon-[material-symbols-light--arrow-circle-up-rounded] text-3xl text-red-500" />
-      </div>
-    </div>
-  );
-}
+import { Navbar } from './components/navbar/Navbar';
+import { Chat } from './components/chat/Chat';
+import { Landing } from './components/landing/Landing';
 
 export function App() {
   return (

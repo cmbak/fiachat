@@ -1,19 +1,20 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { AuthButton } from './AuthButton';
-import { AuthMode } from '../types/AuthMode';
-import { useAuth } from '../context/AuthContext';
+import { AuthMode } from '../../types/AuthMode';
+import { useAuth } from '../../context/AuthContext';
+import { mockAuthValue } from '../../test-utils';
 
-vi.mock('../context/AuthContext', () => ({
+vi.mock('../../context/AuthContext', () => ({
   useAuth: vi.fn(),
 }));
 
 describe('AuthButton', () => {
-  it('test_login_mode_click_calls_login', () => {
+  it('calls login when clicked in login mode', () => {
     // Arrange
     const login = vi.fn();
     const signup = vi.fn();
-    (useAuth as ReturnType<typeof vi.fn>).mockReturnValue({ login, signup });
+    vi.mocked(useAuth).mockReturnValue(mockAuthValue({ login, signup }));
     render(<AuthButton mode={AuthMode.Login} />);
 
     // Act
@@ -24,11 +25,11 @@ describe('AuthButton', () => {
     expect(signup).not.toHaveBeenCalled();
   });
 
-  it('test_signup_mode_click_calls_signup', () => {
+  it('calls signup when clicked in signup mode', () => {
     // Arrange
     const login = vi.fn();
     const signup = vi.fn();
-    (useAuth as ReturnType<typeof vi.fn>).mockReturnValue({ login, signup });
+    vi.mocked(useAuth).mockReturnValue(mockAuthValue({ login, signup }));
     render(<AuthButton mode={AuthMode.Signup} />);
 
     // Act
