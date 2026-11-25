@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import List
 
 from beanie import PydanticObjectId
@@ -22,7 +22,7 @@ class JobService:
         return await Job.find(Job.status == JobStatus.PENDING).to_list()
 
         # return await self._job_repo.find(Job.attempts == 0)
-            # (Job.status == JobStatus.PENDING) and (Job.retry_after <= datetime.now(timezone.utc))
+            # (Job.status == JobStatus.PENDING) and (Job.retry_after <= datetime.now(UTC))
         # )
 
     async def mark_processing(self, job_id: PydanticObjectId) -> None:
@@ -44,5 +44,5 @@ class JobService:
         """Increment attempts and reset a job to PENDING with exponential backoff retry time."""
         job = await Job.get(job_id)
         new_attempts = job.attempts + 1
-        # retry_after = datetime.now(timezone.utc) + timedelta(seconds=2 ** new_attempts)
+        # retry_after = datetime.now(UTC) + timedelta(seconds=2 ** new_attempts)
         await job.set({Job.status: JobStatus.PENDING, Job.attempts: new_attempts})

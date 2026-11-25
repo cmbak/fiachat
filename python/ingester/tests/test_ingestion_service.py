@@ -8,21 +8,18 @@ from .utils import make_job, make_pdf_info
 
 @pytest.fixture
 def mock_job_service(mocker):
-    """Fixture for mocked JobService."""
     mock = mocker.AsyncMock()
     return mock
 
 
 @pytest.fixture
 def mock_pdf_info_service(mocker):
-    """Fixture for mocked PdfInfoService."""
     mock = mocker.AsyncMock()
     return mock
 
 
 @pytest.fixture
 def ingestion_service(mock_job_service, mock_pdf_info_service):
-    """Fixture for IngestionService with mocked services."""
     return IngestionService(mock_job_service, mock_pdf_info_service)
 
 
@@ -32,7 +29,6 @@ def ingestion_service(mock_job_service, mock_pdf_info_service):
 async def test_poll_and_process_finds_eligible_jobs(
     ingestion_service, mock_job_service, mock_pdf_info_service, mocker
 ):
-    """Test poll_and_process() delegates to job_service.find_eligible_pending_jobs()."""
     # Arrange
     job = make_job(mocker, "doc1")
     mock_job_service.find_eligible_pending_jobs = mocker.AsyncMock(return_value=[job])
@@ -52,7 +48,6 @@ async def test_poll_and_process_finds_eligible_jobs(
 async def test_poll_and_process_skips_backoff_window(
     ingestion_service, mock_job_service, mocker
 ):
-    """Test poll_and_process() does not process jobs when none are eligible."""
     # Arrange
     mock_job_service.find_eligible_pending_jobs = mocker.AsyncMock(return_value=[])
     ingester = mocker.AsyncMock()
@@ -68,7 +63,6 @@ async def test_poll_and_process_skips_backoff_window(
 async def test_poll_and_process_marks_job_processing(
     ingestion_service, mock_job_service, mock_pdf_info_service, mocker
 ):
-    """Test poll_and_process() marks job as PROCESSING before ingest."""
     # Arrange
     job = make_job(mocker, "doc1")
     mock_job_service.find_eligible_pending_jobs = mocker.AsyncMock(return_value=[job])
@@ -88,7 +82,6 @@ async def test_poll_and_process_marks_job_processing(
 async def test_poll_and_process_retrieves_linked_pdf_info(
     ingestion_service, mock_job_service, mock_pdf_info_service, mocker
 ):
-    """Test poll_and_process() retrieves linked PdfInfo for each job."""
     # Arrange
     job = make_job(mocker, "pdf123")
     mock_job_service.find_eligible_pending_jobs = mocker.AsyncMock(return_value=[job])
@@ -108,7 +101,6 @@ async def test_poll_and_process_retrieves_linked_pdf_info(
 async def test_poll_and_process_handles_missing_pdf_info(
     ingestion_service, mock_job_service, mock_pdf_info_service, mocker
 ):
-    """Test poll_and_process() handles missing PdfInfo by scheduling retry."""
     # Arrange
     job = make_job(mocker, "missing_pdf")
     mock_job_service.find_eligible_pending_jobs = mocker.AsyncMock(return_value=[job])
@@ -126,7 +118,6 @@ async def test_poll_and_process_handles_missing_pdf_info(
 async def test_poll_and_process_marks_job_completed_on_success(
     ingestion_service, mock_job_service, mock_pdf_info_service, mocker
 ):
-    """Test poll_and_process() marks job COMPLETED and pdf INDEXED on success."""
     # Arrange
     job = make_job(mocker, "doc1")
     pdf = make_pdf_info(mocker, "http://example.com/doc.pdf")
@@ -154,7 +145,6 @@ async def test_poll_and_process_marks_job_completed_on_success(
 async def test_handle_failure_routes_by_attempt_count(
     ingestion_service, mock_job_service, current_attempts, expected_method, mocker
 ):
-    """Test _handle_failure() calls mark_failed after max attempts, retry otherwise."""
     # Arrange
     job = make_job(mocker, "doc1", attempts=current_attempts)
 
@@ -168,7 +158,6 @@ async def test_handle_failure_routes_by_attempt_count(
 async def test_job_isolation_one_failure_does_not_stop_others(
     ingestion_service, mock_job_service, mock_pdf_info_service, mocker
 ):
-    """Test job isolation: one job failure doesn't stop others."""
     # Arrange
     job1 = make_job(mocker, "doc1")
     job2 = make_job(mocker, "doc2")
