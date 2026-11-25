@@ -1,8 +1,6 @@
 import pytest
-from beanie.exceptions import DocumentNotFound
 from services.ingestion_service import IngestionService
-from models.job_status import JobStatus
-from models.pdf_info_status import PdfInfoStatus
+
 from .utils import make_job, make_pdf_info
 
 
@@ -161,7 +159,9 @@ async def test_job_isolation_one_failure_does_not_stop_others(
     # Arrange
     job1 = make_job(mocker, "doc1")
     job2 = make_job(mocker, "doc2")
-    mock_job_service.find_eligible_pending_jobs = mocker.AsyncMock(return_value=[job1, job2])
+    mock_job_service.find_eligible_pending_jobs = mocker.AsyncMock(
+        return_value=[job1, job2]
+    )
 
     pdf1 = make_pdf_info(mocker, "http://example.com/1.pdf")
     pdf2 = make_pdf_info(mocker, "http://example.com/2.pdf")

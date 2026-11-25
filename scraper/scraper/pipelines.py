@@ -1,5 +1,5 @@
 from pymongo import MongoClient
-from scraper.items import ScrapedPdfItem
+from .items import ScrapedPdfItem
 
 
 class MongoPipeline:

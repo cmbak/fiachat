@@ -1,8 +1,9 @@
-import pytest
 from datetime import datetime
-from repositories.base import BaseRepository
-from models.job import Job
+
+import pytest
 from models.job_status import JobStatus
+from repositories.base import BaseRepository
+
 from .utils import make_job
 
 
@@ -92,7 +93,9 @@ async def test_update_invalid_id_raises_attribute_error(base_repository, mocker)
         await base_repository.update("nonexistent", {"status": JobStatus.COMPLETED})
 
 
-async def test_create_with_valid_data_persists_and_returns_document(base_repository, mocker):
+async def test_create_with_valid_data_persists_and_returns_document(
+    base_repository, mocker
+):
     # Arrange
     job = make_job(mocker, "doc1", attempts=0)
     job.save = mocker.AsyncMock()
