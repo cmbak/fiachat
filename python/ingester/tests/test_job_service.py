@@ -1,6 +1,7 @@
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from beanie.exceptions import DocumentNotFound
 from models.job_status import JobStatus
 from services.job_service import JobService
 
@@ -119,3 +120,24 @@ async def test_mark_pending_with_retry_sets_status_and_retry_time(
     retry_after = next(v for v in call_values if isinstance(v, datetime))
     expected_delay = timedelta(seconds=2**2)
     assert before + expected_delay <= retry_after <= after + expected_delay
+
+
+async def get_one_job_exists_returns_job(mocker, mock_job_class, job_service):
+    # Arrange
+    existing_job = make_job(mocker, "job1")
+    mock_job_class.get = mocker.AsyncMock(return_value=existing_job)
+
+    # Act
+    job = await job_service.get_one("job1")
+
+    # Assert
+    assert job is not None
+
+
+async def get_one_job_does_not_exist_raises_DocumentNotFound_exception(job_service):
+    with pytest.raises(DocumentNotFound) as excinfo:
+        # Arrange/Act
+        await job_service.get_one("job1")
+
+        # Assert
+        assert "Job with id job1 not found" in str(excinfo)
