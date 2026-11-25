@@ -1,5 +1,5 @@
 ﻿using AutoFixture;
-using FluentAssertions;
+using AwesomeAssertions;
 using FormulaChatApi.Models;
 using FormulaChatApi.Services.QuestionRepository;
 using FormulaChatApi.Services.QuestionService;

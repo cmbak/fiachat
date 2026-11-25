@@ -1,4 +1,4 @@
-﻿using FluentAssertions;
+﻿using AwesomeAssertions;
 using FormulaChatApi.Services;
 using FormulaChatApi.Services.UrlValidation;
 

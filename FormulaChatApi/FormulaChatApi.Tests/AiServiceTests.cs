@@ -1,4 +1,4 @@
-using FluentAssertions;
+using AwesomeAssertions;
 using FormulaChatApi.Clients;
 using FormulaChatApi.Models;
 using FormulaChatApi.Services.AI;

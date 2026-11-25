@@ -1,6 +1,6 @@
 using System.Net;
 using System.Text.Json;
-using FluentAssertions;
+using AwesomeAssertions;
 using FormulaChatApi.Clients;
 using Microsoft.Extensions.Logging;
 using NSubstitute;

@@ -101,9 +101,9 @@ Two collections feed the ingestion pipeline:
 
 The vector collection (name configured via `RagDbSettings:VectorCollectionName`) stores embedded chunks written by the worker and read by the .NET API.
 
-### Python scraper (cron job — not yet implemented)
+### Python scraper (`scraper/`, cron job)
 
-Intended flow: scrape the FIA website for new published documents, insert a `PdfInfo` record and a corresponding `Job` record (status `pending`) into MongoDB for each new document.
+A Scrapy project (spider: `documents`, run via `cli.py run`). The `documents` spider crawls the FIA website for published documents; `MongoPipeline` (`scraper/scraper/pipelines.py`) writes a `PdfInfo` record (`status: pending_indexing`) and a corresponding `Job` record (`status: pending`) atomically in a single MongoDB transaction for each scraped document.
 
 ### Python worker (`python/ingester/`)
 
@@ -138,7 +138,7 @@ React components under `src/components/`. Auth state is managed by `AuthProvider
 
 ### Test stack
 
-Backend tests use xUnit + NSubstitute + AutoFixture + FluentAssertions. Frontend uses vitest. Tests are in `FormulaChatApi/FormulaChatApi.Tests/`.
+Backend tests use xUnit + NSubstitute + AutoFixture + AwesomeAssertions. Frontend uses vitest. Tests are in `FormulaChatApi/FormulaChatApi.Tests/`.
 
 ## Learning
 
