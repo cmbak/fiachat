@@ -2,7 +2,6 @@ from datetime import datetime
 
 import pymongo
 from beanie import Document, PydanticObjectId
-from pydantic import Field
 
 from models.job_status import JobStatus
 
@@ -12,7 +11,7 @@ class Job(Document):
     document_id: PydanticObjectId
     status: JobStatus
     attempts: int
-    # retry_after: datetime TODO
+    retry_after: datetime
 
     class Settings:
         name = "jobs"

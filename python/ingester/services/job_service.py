@@ -1,3 +1,5 @@
+from datetime import UTC, datetime, timedelta
+
 from beanie import PydanticObjectId
 from beanie.exceptions import DocumentNotFound
 from models.job import Job
@@ -17,11 +19,9 @@ class JobService:
 
     async def find_eligible_pending_jobs(self) -> list[Job]:
         """Return all pending jobs whose retry_after time has passed."""
-        return await Job.find(Job.status == JobStatus.PENDING).to_list()
-
-        # return await self._job_repo.find(Job.attempts == 0)
-        # (Job.status == JobStatus.PENDING) and (Job.retry_after <= datetime.now(UTC))
-        # )
+        return await self._job_repo.find(
+            {"status": JobStatus.PENDING, "retry_after": {"$lte": datetime.now(UTC)}}
+        )
 
     async def mark_processing(self, job_id: PydanticObjectId) -> None:
         """Update a job's status to PROCESSING."""
@@ -42,8 +42,14 @@ class JobService:
         """Increment attempts and reset a job to PENDING with exponential backoff retry time."""
         job = await self.get_one(job_id)
         new_attempts = job.attempts + 1
-        # retry_after = datetime.now(UTC) + timedelta(seconds=2 ** new_attempts)
-        await job.set({Job.status: JobStatus.PENDING, Job.attempts: new_attempts})
+        retry_after = datetime.now(UTC) + timedelta(seconds=2**new_attempts)
+        await job.set(
+            {
+                Job.status: JobStatus.PENDING,
+                Job.attempts: new_attempts,
+                Job.retry_after: retry_after,
+            }
+        )
 
     async def get_one(self, job_id: PydanticObjectId) -> Job:
         """Returns a single Job or raises a DocumentNotFound exception if no Job is found"""
