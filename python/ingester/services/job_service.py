@@ -2,13 +2,13 @@ from datetime import UTC, datetime, timedelta
 from typing import List
 
 from beanie import PydanticObjectId
-
 from models.job import Job
 from models.job_status import JobStatus
 from repositories.job_repository import JobRepository
 
 # TODO eval repo-service pattern
 # TODO retries?
+
 
 class JobService:
     """Domain service for Job operations."""
@@ -22,7 +22,7 @@ class JobService:
         return await Job.find(Job.status == JobStatus.PENDING).to_list()
 
         # return await self._job_repo.find(Job.attempts == 0)
-            # (Job.status == JobStatus.PENDING) and (Job.retry_after <= datetime.now(UTC))
+        # (Job.status == JobStatus.PENDING) and (Job.retry_after <= datetime.now(UTC))
         # )
 
     async def mark_processing(self, job_id: PydanticObjectId) -> None:
