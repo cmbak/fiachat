@@ -149,7 +149,7 @@ All tests should follow the Arrange-Act-Assert pattern unless it is not appropri
 
 ### Code Style
 
-All Python methods should have a docstring to briefly explain what the method does. It should not specify if a method could raise an exception.
+All Python methods should have a docstring to briefly explain what the method does. It should not specify if a method could raise an exception. This does not apply to Python test files under `python/ingester/tests/` (test functions, fixtures and helpers): they have no docstrings, and their names must make clear what is being tested and what is expected.
 
 Always use type annotations on function parameters and return types (e.g., `def get(self, id: str) -> Document:`).
 
@@ -171,7 +171,7 @@ Before adding a new file, dependency, or test, check it earns its place — seve
 
 ### Test Naming and Structure
 
-**Python**: use the `unit_of_work_state_under_test_expected_behaviour` format for test names in snake_case (e.g., `test_get_valid_id_returns_document`, `test_update_invalid_id_raises_attribute_error`). Clear test names eliminate the need for docstrings.
+**Python**: use the `unit_of_work_state_under_test_expected_behaviour` format for test names in snake_case (e.g., `test_get_valid_id_returns_document`, `test_update_invalid_id_raises_attribute_error`). Test names should be very clear about what is being tested and what is expected, because they replace docstrings: do not add docstrings to test functions, fixtures or helpers.
 
 **TypeScript (vitest/Jest)**: do not use the Python snake_case convention — write `it(...)` descriptions as plain-English sentences (e.g. `it('calls login when clicked in login mode')`, not `it('test_login_mode_click_calls_login')`).
 
