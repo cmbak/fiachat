@@ -149,7 +149,7 @@ dotnet user-secrets set "RagDbSettings:ConnectionString" "mongodb+srv://..."
 
 1. **Scraper** (Python cron) — fetches new FIA documents, writes `PdfInfo` + `Job` records to MongoDB
 2. **Worker** (Python) — processes pending jobs: downloads PDF, chunks, generates embeddings, stores vectors
-3. **API + UI** (.NET + Angular) — accepts queries, retrieves relevant chunks via vector search, generates answers with Gemini
+3. **API + UI** (.NET + React) — accepts queries, retrieves relevant chunks via vector search, generates answers with Gemini
 
 ## Testing
 
