@@ -8,7 +8,7 @@ export default function ChatInput() {
         className="bg-white flex-1 px-2 py-3 border border-gray-300 rounded-md"
         placeholder="Why were so many people speeding in Monaco?"
       ></input>
-      <Button text="Ask" />
+      <Button text="Ask" colour="Green" />
     </div>
   );
 }
