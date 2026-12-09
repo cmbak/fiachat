@@ -2,10 +2,10 @@ import Button from "../Button/Button";
 
 export default function ChatInput() {
   return (
-    <div className="flex gap-2 px-4 py-2">
+    <div className="flex gap-2 px-4 py-2 mb-3">
       <input
         type="text"
-        className="bg-white flex-1 px-2 py-3"
+        className="bg-white flex-1 px-2 py-3 border border-gray-300 rounded-md"
         placeholder="Why were so many people speeding in Monaco?"
       ></input>
       <Button text="Ask" />
