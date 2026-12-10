@@ -1,13 +1,16 @@
-import { RefObject } from "react";
+import { PropsWithChildren, RefObject } from "react";
 
 interface ModalProps {
   ref: RefObject<HTMLDialogElement | null>;
 }
 
-export default function Modal({ ref }: ModalProps) {
+export default function Modal({
+  ref,
+  children,
+}: PropsWithChildren<ModalProps>) {
   return (
     <dialog ref={ref} className="flex m-auto">
-      wow
+      {children}
     </dialog>
   );
 }
