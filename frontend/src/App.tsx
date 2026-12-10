@@ -1,16 +1,12 @@
-import { Routes, Route } from 'react-router-dom';
-import { Navbar } from './components/navbar/Navbar';
-import { Chat } from './components/chat/Chat';
-import { Landing } from './components/landing/Landing';
+import { Routes, Route } from "react-router-dom";
+import Home from "./components/Home/Home";
 
-export function App() {
+export default function App() {
   return (
     <div className="flex flex-col h-screen">
-      <Navbar />
-      <main className="bg-gray-950 text-white flex-1 flex flex-col">
+      <main className="flex-1 flex flex-col bg-stone-100">
         <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/chat" element={<Chat />} />
+          <Route path="/" element={<Home />} />
         </Routes>
       </main>
     </div>
