@@ -1,6 +1,10 @@
 import Button from "../Button/Button";
 
-export default function ChatInput() {
+interface ChatInputProps {
+  onSignInClick: () => void;
+}
+
+export default function ChatInput({ onSignInClick }: ChatInputProps) {
   return (
     <div className="flex gap-2 px-4 py-2 mb-3">
       <input
@@ -9,7 +13,7 @@ export default function ChatInput() {
         placeholder="Why were so many people speeding in Monaco?"
         aria-label="Your question"
       ></input>
-      <Button text="Ask" colour="Green" />
+      <Button text="Ask" colour="Green" onClick={onSignInClick} />
     </div>
   );
 }

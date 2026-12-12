@@ -1,44 +1,42 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
-import { App } from './App';
-import { useAuth } from './context/AuthContext';
-import { mockAuthValue } from './test-utils';
+import { describe, it, expect, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import App from "./App";
 
-vi.mock('./context/AuthContext', () => ({
+vi.mock("./context/AuthContext", () => ({
   useAuth: vi.fn(),
 }));
 
-describe('App', () => {
-  beforeEach(() => {
-    vi.mocked(useAuth).mockReturnValue(mockAuthValue());
-  });
-
-  it('renders the navbar and landing content on the root route', () => {
+describe("App", () => {
+  it("renders the navbar and landing content on the root route", () => {
     // Act
     render(
-      <MemoryRouter initialEntries={['/']}>
+      <MemoryRouter initialEntries={["/"]}>
         <App />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     // Assert
-    expect(screen.getByText('FIA Chat')).toBeInTheDocument();
+    expect(screen.getByText("FIA Chat")).toBeInTheDocument();
     expect(
-      screen.getByText('Lorem ipsum dolor sit amet consectetur adipisicing elit')
+      screen.getByText(
+        "Lorem ipsum dolor sit amet consectetur adipisicing elit",
+      ),
     ).toBeInTheDocument();
   });
 
-  it('renders the navbar and chat view on the chat route', () => {
+  it("renders the navbar and chat input", () => {
     // Act
     render(
-      <MemoryRouter initialEntries={['/chat']}>
+      <MemoryRouter>
         <App />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     // Assert
-    expect(screen.getByText('FIA Chat')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('Ask about a stewarding decision...')).toBeInTheDocument();
+    expect(screen.getByText("Formula Chat")).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText("Why were so many people speeding in Monaco"),
+    ).toBeInTheDocument();
   });
 });

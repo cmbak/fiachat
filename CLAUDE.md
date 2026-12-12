@@ -124,26 +124,37 @@ A Scrapy project (spider: `documents`, run via `cli.py run`). The `documents` sp
 `POST /query` receives a `Query` with a `Question` string (minimal API, no controller prefix).
 
 1. `AiService.GenerateAnswerAsync`:
-   - Embeds the question via `EmbeddingClient.GenerateQuestionEmbeddingAsync` — single `embedContent` call to `gemini-embedding-2` at 768 dimensions
+   - Embeds the question via `EmbeddingClient.GenerateQuestionEmbeddingAsync` — single `embedContent` call to `gemini-embedding-2` at 768 dimensions, with the input prefixed `task: question answering | query: `
    - Retrieves top chunks via `ChunkService.PerformVectorQueryAsync` — `$vectorSearch` aggregation against MongoDB (cosine similarity)
    - Concatenates retrieved chunk text as context
-   - Calls `EmbeddingClient.GenerateAnswerAsync` — LLM call to `gemini-2.0-flash` with an F1 steward system prompt
+   - Calls `AnswerClient.GenerateAnswerAsync` — LLM call to `gemini-3.5-flash` with an F1 steward system prompt
 2. The Q&A pair is saved via `QuestionService` → `QuestionRepository`
 
 `VectorDbInitialiserService` exists but is disabled (commented out in `Program.cs`). The vector index must be created manually in MongoDB Atlas.
 
 ### Frontend
 
-React components under `src/components/`. Auth state is managed by `AuthProvider`/`useAuth` (`src/context/AuthContext.tsx`, Firebase Google OAuth, `user: User | null | undefined`). The `Chat` component renders the conversation UI and sends questions to `POST /query` via `src/api/queryClient.ts`. `Modal` and `AuthButton` handle the auth flow.
+React components under `src/components/` (`Home`, `ChatInput`, `Navbar`, `Modal`, `SignInModal`, `Button`). Firebase is configured in `src/firebase.ts`. Questions are sent to `POST /query` via `src/api/queryClient.ts`.
 
 ### Test stack
 
 Backend tests use xUnit + NSubstitute + AutoFixture + AwesomeAssertions. Frontend uses vitest. Tests are in `FormulaChatApi/FormulaChatApi.Tests/`.
 
+## Development Workflow
+
+Every change follows TDD red/green/refactor, in the backend (Python, .NET) and the frontend (React) alike:
+
+1. **Red**: write the smallest, most minimal test of the behavior the change must produce. Run it and confirm it fails for the expected reason (an assertion, not a compile error or typo).
+2. **Green**: write the smallest change that makes the test pass.
+3. **Refactor**: clean up the code and the tests while the suite stays green. Improving the test is part of this step. Rerun the suite after each refactor.
+
+Bug fixes start the same way: a red test that reproduces the bug, then the fix.
+
+Run the suite for the stack you changed at every step: `pytest` in `python/ingester/`, `dotnet test` in `FormulaChatApi/`, or `npm test` in `frontend/`. Components with no behavior of their own (pure markup) are exempt, per the frontend rules below.
+
 ## Learning
 
 When any foundational software engineering concept comes up in conversation — distributed systems, databases, consistency models, design patterns, etc. — automatically invoke the `learn-concept` skill to capture it. Check `.claude/learning/INDEX.md` first to avoid duplicates. Notes are stored in `.claude/learning/concepts/`.
-Python tests use unittest
 
 All tests should follow the Arrange-Act-Assert pattern unless it is not appropriate
 
@@ -159,7 +170,7 @@ Test names that assert an exception is thrown must always include the specific e
 
 ### TypeScript / React (frontend)
 
-Each component lives in its own folder under `src/components/<kebab-case-name>/`, containing that component's `.tsx`, its colocated `.test.tsx`, and any other component-specific files (e.g. `src/components/auth-button/AuthButton.tsx` + `AuthButton.test.tsx`). Don't add flat `ComponentName.tsx` files directly under `src/components/`.
+Each component lives in its own folder under `src/components/<PascalCaseName>/`, containing that component's `.tsx`, its colocated `.test.tsx`, and any other component-specific files (e.g. `src/components/SignInModal/SignInModal.tsx` + `SignInModal.test.tsx`). Don't add flat `ComponentName.tsx` files directly under `src/components/`.
 
 Don't add an explicit return type annotation to a function when TypeScript already infers it correctly (e.g. a trivial `async function foo(): Promise<void>` or `function bar(): void`) — the Python "always annotate" rule above is Python-specific and doesn't apply here, since TS infers from the function body and the annotation adds no safety, just noise. Annotate only where inference would be wrong, unclear, or part of a public API signature.
 
@@ -171,7 +182,7 @@ Before adding a new file, dependency, or test, check it earns its place — seve
 
 ### Test Naming and Structure
 
-**Python**: use the `unit_of_work_state_under_test_expected_behaviour` format for test names in snake_case (e.g., `test_get_valid_id_returns_document`, `test_update_invalid_id_raises_attribute_error`). Test names should be very clear about what is being tested and what is expected, because they replace docstrings: do not add docstrings to test functions, fixtures or helpers.
+**Python**: tests use pytest (with `pytest-asyncio` and `pytest-mock`). Use the `unit_of_work_state_under_test_expected_behaviour` format for test names in snake_case (e.g., `test_get_valid_id_returns_document`, `test_update_invalid_id_raises_attribute_error`). Test names should be very clear about what is being tested and what is expected, because they replace docstrings: do not add docstrings to test functions, fixtures or helpers.
 
 **TypeScript (vitest/Jest)**: do not use the Python snake_case convention — write `it(...)` descriptions as plain-English sentences (e.g. `it('calls login when clicked in login mode')`, not `it('test_login_mode_click_calls_login')`).
 
