@@ -7,5 +7,9 @@ export function useModal() {
     ref.current?.showModal();
   }
 
-  return { ref, open };
+  function close() {
+    ref.current?.close();
+  }
+
+  return { ref, open, close };
 }

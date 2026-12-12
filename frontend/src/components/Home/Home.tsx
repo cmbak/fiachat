@@ -4,7 +4,7 @@ import Navbar from "../Navbar/Navbar";
 import SignInModal from "../SignInModal/SignInModal";
 
 export default function Home() {
-  const { ref, open } = useModal();
+  const { ref, open, close } = useModal();
 
   return (
     <div className="flex flex-col flex-1">
@@ -13,7 +13,7 @@ export default function Home() {
         What do you want to know?
       </h1>
       <ChatInput onSignInClick={open} />
-      <SignInModal ref={ref} />
+      <SignInModal ref={ref} onClose={close} />
     </div>
   );
 }
