@@ -1,13 +1,17 @@
-import { describe, it, expect } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
-import Home from './Home';
+import { describe, it, expect } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import Home from "./Home";
 
 function getSignInDialog(): HTMLDialogElement {
-  return screen.getByRole('dialog', { hidden: true }) as HTMLDialogElement;
+  return screen.getByRole("dialog", { hidden: true }) as HTMLDialogElement;
 }
 
-describe('Home sign in modal', () => {
-  it('keeps the sign in modal closed on load', () => {
+function clickButton(name: string): void {
+  fireEvent.click(screen.getByRole("button", { name }));
+}
+
+describe("Home sign in modal", () => {
+  it("keeps the sign in modal closed on load", () => {
     // Arrange
     render(<Home />);
 
@@ -15,28 +19,33 @@ describe('Home sign in modal', () => {
     const dialog = getSignInDialog();
 
     // Assert
-    expect(dialog).not.toHaveAttribute('open');
+    expect(dialog).not.toHaveAttribute("open");
   });
 
-  it('opens the sign in modal when the navbar sign in button is clicked', () => {
+  // TODO: for 'Ask' button, this should only happen if they're not logged in
+  it.each(["Sign in", "Ask"])(
+    "opens the sign in modal when the %s button is clicked",
+    (name) => {
+      // Arrange
+      render(<Home />);
+
+      // Act
+      clickButton(name);
+
+      // Assert
+      expect(getSignInDialog()).toHaveAttribute("open");
+    },
+  );
+
+  it("closes the sign in modal when its close button is clicked", () => {
     // Arrange
     render(<Home />);
+    clickButton("Sign in");
 
     // Act
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    clickButton("Close");
 
     // Assert
-    expect(getSignInDialog()).toHaveAttribute('open');
-  });
-
-  it('opens the sign in modal when the ask button is clicked', () => {
-    // Arrange
-    render(<Home />);
-
-    // Act
-    fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
-
-    // Assert
-    expect(getSignInDialog()).toHaveAttribute('open');
+    expect(getSignInDialog()).not.toHaveAttribute("open");
   });
 });
