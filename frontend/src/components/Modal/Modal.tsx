@@ -9,7 +9,7 @@ export default function Modal({
   children,
 }: PropsWithChildren<ModalProps>) {
   return (
-    <dialog ref={ref} className="flex m-auto">
+    <dialog ref={ref} className="m-auto open:flex">
       {children}
     </dialog>
   );
