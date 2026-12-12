@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "axios": "^1.7.9",
-    "firebase": "^11.10.0",
+    "firebase": "^13.5.0",
     "lucide-react": "^1.91.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -21,7 +21,7 @@
   },
   "devDependencies": {
     "@iconify-json/material-symbols-light": "^1.2.89",
-    "@iconify/tailwind4": "^1.2.3",
+    "@iconify/tailwind4": "^1.0.6",
     "@tailwindcss/vite": "^4.2.2",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.1.0",
@@ -32,6 +32,6 @@
     "tailwindcss": "^4.2.2",
     "typescript": "~5.9.3",
     "vite": "^6.0.0",
-    "vitest": "^3.2.4"
+    "vitest": "^5.1.2"
   }
 }
